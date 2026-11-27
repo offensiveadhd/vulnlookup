@@ -298,6 +298,24 @@ def test_utf8_stdout_survives_a_cp1252_pipe():
     assert "≤".encode() in raw.getvalue()
 
 
+# ---------------------------------------------------------------- 15. bounds read as people write them
+
+
+def test_escaped_bounds_are_shown_unescaped():
+    """The NVD keeps CPE escapes in range bounds (CVE-2021-44228's Cisco IM and Presence
+    criteria end before ``11.5\\(1\\)``); the output shows 11.5(1)."""
+    crit = "cpe:2.3:a:cisco:unified_communications_manager_im_and_presence_service:*:*:*:*:*:*:*:*"
+    rec = record("CVE-Z", [cm(crit, versionStartIncluding="11.0", versionEndExcluding="11.5\\(1\\)")])
+    from vl import enrich
+
+    assert enrich.fixed_versions_by_product(rec) == [
+        ("cisco:unified_communications_manager_im_and_presence_service", ["11.5(1)"])
+    ]
+    tgt = C.parse_cpe("cpe:2.3:a:cisco:unified_communications_manager_im_and_presence_service:11.0:*:*:*:*:*:*:*")
+    assert C.fixed_versions(rec, tgt) == ["11.5(1)"]
+    assert C.match_criteria(rec["configurations"][0]["nodes"][0]["cpeMatch"][0], tgt).bounds == [">= 11.0", "< 11.5(1)"]
+
+
 # ---------------------------------------------------------------- 14. redirects keep the key home
 
 

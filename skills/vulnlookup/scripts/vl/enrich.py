@@ -189,8 +189,12 @@ def fixed_versions_by_product(cve: dict[str, Any], limit: int = 3) -> list[tuple
         words = {w for w in re.split(r"[_\-:]+", key) if len(w) >= 3}
         return sum(1 for w in words if w in desc)
 
+    def order(v: str) -> list[tuple[bool, Any]]:
+        return [(t.num, int(t.v) if t.num else t.v) for t in C.vtokens(v)]
+
     top = sorted(per, key=lambda k: (-named(k), -count[k], k))[:limit]
-    return [(k, sorted(per[k], key=lambda v: [(t.num, int(t.v) if t.num else t.v) for t in C.vtokens(v)])) for k in top]
+    # the NVD keeps CPE escapes in its bounds (11.5\(1\)); people read 11.5(1)
+    return [(k, [C.unescape(v) for v in sorted(per[k], key=order)]) for k in top]
 
 
 # ---------------------------------------------------------------------- rows

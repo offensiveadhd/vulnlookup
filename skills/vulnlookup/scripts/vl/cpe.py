@@ -395,7 +395,7 @@ def match_version(cm: dict[str, Any], crit: Cpe, tgt: Cpe, q: dict[str, int] | N
                 continue
             c = vcmp(v, bound, q)
             if v == eff:
-                bounds.append(f"{label} {bound}")
+                bounds.append(f"{label} {unescape(bound)}")
             if not c.certain:
                 certain = False
                 whys.append(f"cannot order {v} against {bound}")
@@ -643,4 +643,4 @@ def fixed_versions(cve: dict[str, Any], target: Cpe, q: dict[str, int] | None = 
                 end = cm.get("versionEndExcluding")
                 if end and match_criteria(cm, target, q).r != F:
                     out.add(end)
-    return sorted(out, key=lambda v: [(t.num, int(t.v) if t.num else t.v) for t in vtokens(v)])
+    return [unescape(v) for v in sorted(out, key=lambda v: [(t.num, int(t.v) if t.num else t.v) for t in vtokens(v)])]

@@ -73,7 +73,7 @@ file is well formed and no spelling is claimed twice.
 | Key | file store set/status/clear with the warning; junk rejected; env wins and reaches only `services.nvd.nist.gov`; key never in output or cache |
 | Cache | stats, clear by source, path |
 
-### `tests/test_regressions.py` — the 2026-11-27 review (38 tests)
+### `tests/test_regressions.py` — the 2026-11-27 review (39 tests)
 
 Fourteen wrong answers found by a review, each pinned before it was fixed: two-letter OpenSSL
 suffixes (`1.1.1u < 1.1.1za < 1.1.1zb`, live: 0 → 34 CVEs for openssl 1.1.1u); a trailing
@@ -85,7 +85,7 @@ and entry-count bonuses cannot make a partial name match "exact"; the executive 
 counts only confirmed rows; `--limit -1` is a usage error; `--version-from` keeps
 `nvd_returned == confirmed + excluded`; `--offline` without a cached KEV feed still answers,
 and a stale `cve` answer says so; UTF-8-with-BOM and UTF-16 input files; a cp1252 stdout;
-redirects only to https on the same host, so the key cannot follow one elsewhere.
+redirects only to https on the same host, so the key cannot follow one elsewhere; range bounds shown without the NVD's CPE escapes (`11.5(1)`, not `11.5\(1\)`).
 
 ### `tests/test_scan0.py` — `--scan0` links (24 tests)
 
