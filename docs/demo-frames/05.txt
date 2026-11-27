@@ -1,3 +1,0 @@
-$ vulnlookup product "log4j 2.99" --format brief
-log4j 2.99 -> a:apache:log4j (via alias); version NOT in the NVD dictionary (typed as given; only range criteria can match i
-[exit 4]
