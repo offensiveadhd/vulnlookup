@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" role="img" aria-labelledby="wt wd">
+<title id="wt">How vulnlookup works</title>
+<desc id="wd">You ask the agent in plain words. The vulnlookup skill makes it pick one command. The script resolves the product through its alias table and the NVD CPE dictionary to one CPE, or exits with ranked candidates so the agent asks you. It asks the NVD, FIRST EPSS and CISA KEV, paced and cached, then re-checks every configuration node of every record locally: EXACT, RANGE and ANY are shown, COND, MAYBE and NVD-only are counted, PLATFORM is never shown. Rows are enriched with CVSS, EPSS, KEV, CWE, exploit evidence and fixed versions and rendered as a table, JSON, Markdown, CSV or a brief, optionally with a link that opens the same query in SCAN 0.0. Only CVE ids, CPE strings and product keywords leave the machine.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#D8DEE6}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}.t{font-size:27px;font-weight:700;text-anchor:middle}.s{font-size:19px;fill:#8A94A2;text-anchor:middle}.k{font-size:17px;fill:#8A94A2;text-anchor:middle}.b{fill:#14181D;stroke:#2C333C;stroke-width:2.5}</style>
+<rect x="1" y="1" width="1278" height="558" rx="24" fill="#0B0D10" stroke="#ffffff" stroke-opacity=".1" stroke-width="2"/>
+<rect class="b" x="40" y="40" width="260" height="160" rx="16"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#2C333C;#2C333C;#FF6B1A;#FF6B1A;#2C333C;#2C333C" keyTimes="0;0;0.005;0.1;0.11;1"/></rect>
+<text class="t" x="170" y="90">Agent</text>
+<text class="s" x="170" y="126">SKILL.md turns your</text>
+<text class="s" x="170" y="153">words into one command</text>
+<rect class="b" x="350" y="40" width="260" height="160" rx="16"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#2C333C;#2C333C;#FF6B1A;#FF6B1A;#2C333C;#2C333C" keyTimes="0;0.1;0.105;0.22;0.23;1"/></rect>
+<text class="t" x="480" y="90">Resolve</text>
+<text class="s" x="480" y="126">aliases.json, then the</text>
+<text class="s" x="480" y="153">NVD CPE dictionary</text>
+<rect class="b" x="660" y="40" width="260" height="160" rx="16"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#2C333C;#2C333C;#FF6B1A;#FF6B1A;#2C333C;#2C333C" keyTimes="0;0.22;0.225;0.38;0.39;1"/></rect>
+<text class="t" x="790" y="90">Ask</text>
+<text class="s" x="790" y="126">NVD · FIRST EPSS · KEV</text>
+<text class="s" x="790" y="153">paced 5 / 30 s, cached</text>
+<rect class="b" x="970" y="40" width="270" height="160" rx="16"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#2C333C;#2C333C;#FF6B1A;#FF6B1A;#2C333C;#2C333C" keyTimes="0;0.38;0.385;0.5;0.51;1"/></rect>
+<text class="t" x="1105" y="90">Re-check</text>
+<text class="s" x="1105" y="126">every configuration</text>
+<text class="s" x="1105" y="153">node, locally</text>
+<path d="M300 120H350" fill="none" stroke="#4A525C" stroke-width="2.5"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#4A525C;#4A525C;#FF6B1A;#FF6B1A;#4A525C;#4A525C" keyTimes="0;0.09;0.095;0.12;0.13;1"/></path>
+<path d="M610 120H660" fill="none" stroke="#4A525C" stroke-width="2.5"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#4A525C;#4A525C;#FF6B1A;#FF6B1A;#4A525C;#4A525C" keyTimes="0;0.21;0.215;0.24;0.25;1"/></path>
+<path d="M920 120H970" fill="none" stroke="#4A525C" stroke-width="2.5"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#4A525C;#4A525C;#FF6B1A;#FF6B1A;#4A525C;#4A525C" keyTimes="0;0.37;0.375;0.4;0.41;1"/></path>
+<text class="k m" x="325" y="104" font-size="15">cmd</text>
+<text class="k m" x="635" y="104" font-size="15">CPE</text>
+<text class="k m" x="945" y="104" font-size="15">88</text>
+<path d="M480 200V226H170V200" fill="none" stroke="#4A525C" stroke-width="2.5" stroke-dasharray="6 7"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#4A525C;#4A525C;#FF6B1A;#FF6B1A;#4A525C;#4A525C" keyTimes="0;2;2.005;2;2.01;1"/></path>
+<text class="k" x="325" y="252" font-size="16">ambiguous: exit 3, the agent asks you</text>
+<path d="M1105 200V300" fill="none" stroke="#4A525C" stroke-width="2.5"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#4A525C;#4A525C;#FF6B1A;#FF6B1A;#4A525C;#4A525C" keyTimes="0;0.49;0.495;0.52;0.53;1"/></path>
+<rect class="b" x="680" y="300" width="560" height="200" rx="16"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#2C333C;#2C333C;#FF6B1A;#FF6B1A;#2C333C;#2C333C" keyTimes="0;0.5;0.505;0.68;0.69;1"/></rect>
+<text class="t" x="708" y="346" style="text-anchor:start">Verdicts</text>
+<text x="708" y="386" font-size="18" fill="#8A94A2" style="fill:#8A94A2">shown</text>
+<rect x="840" y="366" width="70.5" height="28" rx="6" fill="#1f2a10" stroke="#5A6068" stroke-width="1.6"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#5A6068;#5A6068;#B8FF3C;#B8FF3C;#5A6068;#5A6068" keyTimes="0;0.53;0.535;0.95;0.96;1"/></rect>
+<text class="m" x="875.25" y="386" font-size="16" font-weight="700" text-anchor="middle" style="fill:#B8FF3C">EXACT</text>
+<rect x="920.5" y="366" width="70.5" height="28" rx="6" fill="#1f2a10" stroke="#5A6068" stroke-width="1.6"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#5A6068;#5A6068;#B8FF3C;#B8FF3C;#5A6068;#5A6068" keyTimes="0;0.53;0.535;0.95;0.96;1"/></rect>
+<text class="m" x="955.75" y="386" font-size="16" font-weight="700" text-anchor="middle" style="fill:#B8FF3C">RANGE</text>
+<rect x="1001" y="366" width="49.5" height="28" rx="6" fill="#1f2a10" stroke="#5A6068" stroke-width="1.6"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#5A6068;#5A6068;#B8FF3C;#B8FF3C;#5A6068;#5A6068" keyTimes="0;0.53;0.535;0.95;0.96;1"/></rect>
+<text class="m" x="1025.75" y="386" font-size="16" font-weight="700" text-anchor="middle" style="fill:#B8FF3C">ANY</text>
+<text x="708" y="420" font-size="18" fill="#8A94A2" style="fill:#8A94A2">counted</text>
+<rect x="840" y="400" width="60" height="28" rx="6" fill="#14181D" stroke="#5A6068" stroke-width="1.6"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#5A6068;#5A6068;#8A94A2;#8A94A2;#5A6068;#5A6068" keyTimes="0;0.58;0.585;0.95;0.96;1"/></rect>
+<text class="m" x="870" y="420" font-size="16" font-weight="700" text-anchor="middle" style="fill:#8A94A2">COND</text>
+<rect x="910" y="400" width="70.5" height="28" rx="6" fill="#14181D" stroke="#5A6068" stroke-width="1.6"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#5A6068;#5A6068;#8A94A2;#8A94A2;#5A6068;#5A6068" keyTimes="0;0.58;0.585;0.95;0.96;1"/></rect>
+<text class="m" x="945.25" y="420" font-size="16" font-weight="700" text-anchor="middle" style="fill:#8A94A2">MAYBE</text>
+<rect x="990.5" y="400" width="102" height="28" rx="6" fill="#14181D" stroke="#5A6068" stroke-width="1.6"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#5A6068;#5A6068;#8A94A2;#8A94A2;#5A6068;#5A6068" keyTimes="0;0.58;0.585;0.95;0.96;1"/></rect>
+<text class="m" x="1041.5" y="420" font-size="16" font-weight="700" text-anchor="middle" style="fill:#8A94A2">NVD-only</text>
+<text x="708" y="454" font-size="18" fill="#8A94A2" style="fill:#8A94A2">never shown</text>
+<rect x="840" y="434" width="102" height="28" rx="6" fill="#2a1414" stroke="#5A6068" stroke-width="1.6"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#5A6068;#5A6068;#FF5C5C;#FF5C5C;#5A6068;#5A6068" keyTimes="0;0.63;0.635;0.95;0.96;1"/></rect>
+<text class="m" x="891" y="454" font-size="16" font-weight="700" text-anchor="middle" style="fill:#FF5C5C" text-decoration="line-through">PLATFORM</text>
+<text x="1214" y="486" font-size="15" text-anchor="end" style="fill:#5A6068">the footer counts what it did not show</text>
+<rect class="b" x="360" y="320" width="260" height="160" rx="16"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#2C333C;#2C333C;#FF6B1A;#FF6B1A;#2C333C;#2C333C" keyTimes="0;0.68;0.685;0.8;0.81;1"/></rect>
+<text class="t" x="490" y="370">Enrich</text>
+<text class="s" x="490" y="406">CVSS, EPSS, KEV, CWE,</text>
+<text class="s" x="490" y="433">exploit evidence, fixes</text>
+<path d="M680 400H620" fill="none" stroke="#4A525C" stroke-width="2.5"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#4A525C;#4A525C;#FF6B1A;#FF6B1A;#4A525C;#4A525C" keyTimes="0;0.67;0.675;0.7;0.71;1"/></path>
+<rect class="b" x="40" y="320" width="270" height="160" rx="16"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#2C333C;#2C333C;#FF6B1A;#FF6B1A;#2C333C;#2C333C" keyTimes="0;0.8;0.805;0.92;0.93;1"/></rect>
+<text class="t" x="175" y="370">Answer</text>
+<text class="s" x="175" y="406">table · json · md · csv</text>
+<text class="s" x="175" y="433">--scan0: open in SCAN 0.0</text>
+<path d="M360 400H310" fill="none" stroke="#4A525C" stroke-width="2.5"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#4A525C;#4A525C;#FF6B1A;#FF6B1A;#4A525C;#4A525C" keyTimes="0;0.79;0.795;0.82;0.83;1"/></path>
+<path d="M110 320V200" fill="none" stroke="#4A525C" stroke-width="2.5"><animate attributeName="stroke" dur="10s" repeatCount="indefinite" values="#4A525C;#4A525C;#FF6B1A;#FF6B1A;#4A525C;#4A525C" keyTimes="0;0.91;0.915;0.95;0.96;1"/></path>
+<text class="k" x="640" y="536" font-size="17" style="fill:#5A6068">Only CVE ids, CPE strings and product keywords leave the machine. Same question, same bytes out.</text>
+</svg>

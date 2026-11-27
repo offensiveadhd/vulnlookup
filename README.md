@@ -1,72 +1,128 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="vulnlookup" width="640">
+  <img src="docs/media/banner.svg" width="100%" alt="vulnlookup: it scans nothing, it asks. CVE, CPE, EPSS and KEV, for Claude Code, Hermes Agent and Codex. The query apache httpd 2.4.49 goes to the NVD and the records that come back are re-checked one by one: two EXACT, two RANGE, two COND that apply only on Windows and are counted, not shown; then EPSS scores and KEV flags land on the confirmed ones.">
 </p>
 
 <p align="center">
-  <a href="https://github.com/offensiveadhd/vulnlookup/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/offensiveadhd/vulnlookup/actions/workflows/tests.yml/badge.svg"></a>
-  <a href="https://github.com/offensiveadhd/vulnlookup/actions/workflows/lint.yml"><img alt="lint" src="https://github.com/offensiveadhd/vulnlookup/actions/workflows/lint.yml/badge.svg"></a>
-  <a href="https://github.com/offensiveadhd/vulnlookup/actions/workflows/skill-check.yml"><img alt="skill format" src="https://github.com/offensiveadhd/vulnlookup/actions/workflows/skill-check.yml/badge.svg"></a>
-  <a href="https://github.com/offensiveadhd/vulnlookup/actions/workflows/codeql.yml"><img alt="codeql" src="https://github.com/offensiveadhd/vulnlookup/actions/workflows/codeql.yml/badge.svg"></a>
-  <img alt="python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white">
-  <img alt="dependencies: none" src="https://img.shields.io/badge/dependencies-none-B8FF3C">
-  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-FF6B1A"></a>
+  <a href="https://github.com/offensiveadhd/vulnlookup/actions/workflows/tests.yml"><img src="https://github.com/offensiveadhd/vulnlookup/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+  <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Foffensiveadhd%2Fvulnlookup%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=FF6B1A" alt="version">
+  <a href="https://agentskills.io"><img src="https://img.shields.io/badge/format-Agent%20Skills-FF6B1A" alt="format: Agent Skills"></a>
+  <img src="https://img.shields.io/badge/runs%20in-Claude%20Code%20%C2%B7%20Hermes%20%C2%B7%20Codex-a66bff" alt="runs in Claude Code, Hermes Agent and Codex">
+  <img src="https://img.shields.io/badge/python-3.10%2B%2C%20stdlib%20only-3776ab" alt="Python 3.10+, standard library only">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-B8FF3C" alt="License: MIT"></a>
 </p>
 
-# vulnlookup
+<p align="center">
+  <a href="#see-it-run">See it run</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#what-it-answers">What it answers</a> ·
+  <a href="#why-it-does-not-lie">Why it does not lie</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#use-it-without-an-agent">Without an agent</a> ·
+  <a href="#open-it-in-scan-00">SCAN 0.0</a> ·
+  <a href="#limits-honestly">Limits</a> ·
+  <a href="skills/vulnlookup/SKILL.md">SKILL.md</a>
+</p>
 
 **A passive vulnerability lookup skill for AI agents. It scans nothing. It asks.**
 
-Tell your agent what is running and it asks the NVD what is filed against that exact
-version, re-checks every configuration node itself, scores the hits with EPSS, flags what
-CISA says is exploited, classifies the exploit evidence in the references, and drafts the
-remediation. The model decides *what you asked*; a deterministic, dependency-free script does
-everything else, so two identical questions get two identical answers and nothing is ever
-guessed.
+Tell your agent what is running and it asks the NVD what is filed against that exact version,
+re-checks every configuration node itself, scores the hits with EPSS, flags what CISA says is
+exploited, classifies the exploit evidence in the references and drafts the remediation. The
+model decides *what you asked*; a deterministic, dependency-free script does everything else,
+so two identical questions get two identical answers and nothing is ever guessed.
 
-One skill folder, installable into **Claude Code**, **Hermes Agent**, **OpenAI Codex** and
-any agent that can run a shell command. The successor to
-[SCAN 0.0](https://scan0.offensiveadhd.com), the browser version, with the
-same engine ported to Python and the same rule: every false positive anyone finds becomes a
-test.
+One skill folder, installable into **Claude Code**, **Hermes Agent** and **OpenAI Codex**, and
+into any agent that can run a shell command. It is the successor to
+[SCAN 0.0](https://scan0.offensiveadhd.com), the browser version: the same engine, ported to
+Python, under the same rule. Every false positive anyone finds becomes a test. With `--scan0`
+it hands any result back to the browser as a link.
+
+## See it run
 
 <p align="center">
-  <img src="docs/demo.svg" alt="terminal demo: cve, product, resolve, ambiguity, offline" width="100%">
+  <a href="docs/demo/session.md"><img src="docs/media/session.svg" width="800" alt="A real terminal session with vulnlookup in four screens, against the live APIs. One: CVE-2021-44228 as one line (10.0 critical, EPSS 0.999, KEV with ransomware use), then in full with the vector, the EPSS percentile and date, the KEV dates, the CWEs and the fixed versions per product. Two: apache httpd 2.4.49 sorted by EPSS, two EXACT and four RANGE rows with their fix versions and three COND records counted, not shown; openssl 1.1.1u with rows fixed in 1.1.1za and 1.1.1zb. Three: log4j 2.99 is not in the NVD dictionary, so nothing is invented; moveit is ambiguous, eight ranked candidates, exit 3. Four: an executive summary of httpd 2.4.49's three KEV entries, what to act on first, and a link that opens the same query in SCAN 0.0."></a>
 </p>
 
-<p align="center"><sub>Recorded against the live APIs on 2026-11-01 with <code>docs/make-demo.py</code>. Also as <a href="docs/demo.mp4">MP4</a> and <a href="docs/demo.gif">GIF</a>.</sub></p>
+One real session against the live NVD, FIRST and CISA APIs, recorded on 2026-11-27 from an
+empty cache. Every line on screen is real output; a few are left out and marked, and long
+lines wrap. Select the picture for the [full transcript](docs/demo/session.md). The recorder and
+the renderer are in [docs/demo](docs/demo).
+
+Three things the run shows. `openssl 1.1.1u` returns rows fixed in `1.1.1za` and `1.1.1zb`:
+OpenSSL's patch letters run past `z`, and the comparator orders them as text. `log4j 2.99` is
+not a version the NVD has heard of, so it says so and reports nothing instead of guessing. And
+`moveit` matches eight products, so the script stops with the candidates and the agent asks you
+which one you meant.
+
+## How it works
+
+<p align="center">
+  <img src="docs/media/how-it-works.svg" width="100%" alt="You ask in plain words. SKILL.md turns that into one command. The script resolves the product through aliases.json and the NVD CPE dictionary to one CPE, or exits 3 with ranked candidates so the agent asks you. It asks the NVD, FIRST EPSS and CISA KEV, paced at 5 requests per 30 seconds and cached, then re-checks every configuration node locally. EXACT, RANGE and ANY are shown; COND, MAYBE and NVD-only are counted; PLATFORM is never shown. Rows are enriched with CVSS, EPSS, KEV, CWE, exploit evidence and fixes, and rendered as a table, JSON, Markdown or CSV, optionally with a link that opens the same query in SCAN 0.0. Only CVE ids, CPE strings and product keywords leave the machine.">
+</p>
+
+The model's only job is the first box: pick the command (SKILL.md §1) and, when the
+dictionary is ambiguous, pick or ask (§3). Everything after it is the script, so the answer is
+the same bytes every time. Only CVE ids, CPE strings and product keywords leave the machine.
+
+<details>
+<summary>The same pipeline, module by module</summary>
+
+```mermaid
+flowchart TD
+    you["you: free text"] --> agent["agent<br/>classifies the request (SKILL.md §1) into one command"]
+    agent --> cli["vulnlookup.py<br/>cve · cpe · product · resolve · bulk · kev · epss · key · cache"]
+    cli --> resolve["vl/resolve.py<br/>aliases.json → NVD CPE dictionary → one CPE"]
+    resolve -. "exit 3: ambiguous, ranked candidates; the agent picks from your wording or asks you" .-> agent
+    resolve --> sources
+    cli --> sources["vl/sources.py"]
+    sources --> nvdcve["NVD CVE API<br/>virtualMatchString, paged"]
+    sources --> nvdcpe["NVD CPE API<br/>cpeMatchString, paged"]
+    sources --> epss["FIRST EPSS<br/>batched"]
+    sources --> kev["CISA KEV<br/>daily feed"]
+    http["vl/http.py<br/>pacing 5 or 50 per 30 s, shared on disk · backoff · https only, same-host redirects"] --- sources
+    keystore["vl/keystore.py<br/>NVD_API_KEY → OS credential store → 0600 file"] -. "apiKey header, NVD only" .-> http
+    nvdcve & nvdcpe & epss & kev --> cache["vl/cache.py<br/>cve 6 h · cpe 7 d · epss 24 h · kev 24 h"]
+    cache --> cpe["vl/cpe.py<br/>parse · compare versions · walk configurations · verdict + bounds"]
+    cpe --> enrich["vl/enrich.py<br/>CVSS, EPSS, KEV, CWE, refs · exploit evidence · remediation"]
+    enrich --> render["vl/render.py<br/>table / json / md / csv / brief × terse / analyst / executive"]
+    render --> agent
+    render -. "--scan0" .-> scan0["vl/scan0.py<br/>a SCAN 0.0 link: the query and the filters it can show"]
+```
+
+</details>
 
 ## What it answers
 
 | You say | The skill runs | You get |
 |---|---|---|
 | "what's CVE-2021-44228" | `cve CVE-2021-44228` | CVSS 10.0 with vector, EPSS 0.999 (percentile, date), KEV since 2021-12-10 with ransomware use, CWE, references with tags |
-| "we run apache httpd 2.4.49, what hits us" | `product "apache httpd 2.4.49"` | 61 confirmed CVEs, each with the matched criteria and bounds (`EXACT [= 2.4.49]`, `RANGE [>= 2.4.7 < 2.4.52]`); 3 conditional records counted, 0 platform-only records shown |
+| "we run apache httpd 2.4.49, what hits us" | `product "apache httpd 2.4.49"` | 85 confirmed CVEs, each with the matched criteria and bounds (`EXACT [= 2.4.49]`, `RANGE [>= 2.4.7 < 2.4.52]`); 3 conditional records counted, 0 platform-only records shown |
 | "…only the exploited ones, with a fix list" | `… --kev --poc --recommend` | the 3 KEV entries, exploit evidence (`exploited-in-the-wild`, Packet Storm, Exploit tags), fixed versions, patch and advisory links, the KEV deadline |
 | "openssl CVEs 2019-2024 as markdown for the ticket" | `product openssl --years 2019-2024 --format md` | a Markdown table, published in those years only |
 | "everything above httpd 2.0 that's in KEV" | `product "apache httpd" --version-from 2.0 --kev` | the KEV records whose vulnerable criteria reach 2.0 or later |
 | "is log4j 2.99 affected" | `product "log4j 2.99"` | *version NOT in the NVD dictionary; typed as given* and whatever ranges still prove it. Nothing invented |
 | "resolve gitlab" | `resolve gitlab` | one CPE when the alias table or an exact dictionary match settles it; otherwise exit 3 with ranked candidates and the agent asks you |
+| "show me that in the browser" | `… --scan0` | the same answer, plus a link that opens the query in SCAN 0.0 |
 | a file of 40 CVE ids, a file of CPEs, a file of `name version` lines | `cve --file`, `bulk --cpes`, `bulk --products` | one section per subject; ambiguous lines reported, not guessed |
 
-Every row carries CVSS (4.0 / 3.1 / 3.0 / 2.0, whichever exists, with the vector), EPSS
-score and percentile, KEV status (`dateAdded`, `dueDate`, `knownRansomwareCampaignUse`),
-CWE, published / last-modified dates and the NVD references with their tags. Filters compose
-in one command: `--min-cvss`, `--severity`, `--min-epss`, `--kev`, `--ransomware`, `--cwe`,
-`--years`, `--version-from`, `--sort`, `--limit`. Output is `--format
-table|json|md|csv|brief` in `--style terse|analyst|executive`, switchable from the chat
-("make that executive").
+Every row carries CVSS (4.0 / 3.1 / 3.0 / 2.0, whichever exists, with the vector), EPSS score
+and percentile, KEV status (`dateAdded`, `dueDate`, `knownRansomwareCampaignUse`), CWE,
+published / last-modified dates and the NVD references with their tags. Filters compose in one
+command: `--min-cvss`, `--severity`, `--min-epss`, `--kev`, `--ransomware`, `--cwe`, `--years`,
+`--version-from`, `--sort`, `--limit`. Output is `--format table|json|md|csv|brief` in
+`--style terse|analyst|executive`, switchable from the chat ("make that executive").
 
 ## Why it does not lie
 
-The NVD's own matcher answers *yes or no*. vulnlookup asks it, then re-evaluates every
-returned record against the NVD's configuration tree locally, because *why* is the whole
-point:
+The NVD's own matcher answers *yes or no*. vulnlookup asks it, then re-evaluates every returned
+record against the NVD's configuration tree locally, because *why* is the whole point:
 
 | Verdict | Shown | Meaning |
 |---|---|---|
 | `EXACT` | yes | a vulnerable criteria names this exact version |
 | `RANGE` | yes | inside a `versionStart…`/`versionEnd…` range the comparator can prove; the bounds are printed |
 | `ANY` | yes | the criteria is `*` with no range: every version. Reported as such, not as "confirmed for yours" |
+| `LISTED` | yes | the target had no version (none given, or a family such as `windows_10_1809` filed by build): named vulnerable, unchecked |
 | `COND` | counted | matches, but the configuration is an `AND` with a platform you did not name ("when running on Windows"). `--on "windows 10"` resolves it |
 | `MAYBE` | counted | the comparator will not guess: an unknown word (`4.av4`), a pre-release on a range boundary (`7.4.0 alpha1` vs `>= 7.4.0`), an update the record wants that you did not give |
 | `PLATFORM` | never | your product appears only as `vulnerable: false`, the thing the real bug runs on. **This is where most CPE-based false positives come from** (CVE-2007-4723 names Apache httpd this way; a naive search reports it against every Apache) |
@@ -74,14 +130,15 @@ point:
 
 The version comparator is deterministic and documented
 ([references/cpe-matching.md](skills/vulnlookup/references/cpe-matching.md)): numbers
-numerically, qualifier words by rank (`alpha < beta < rc < release < patch < sp < update`),
-a letter glued to digits is a patch letter (`1.0.2k > 1.0.2j`) unless digits follow (`1.0a1`
-is alpha 1), and anything resting on a word it does not know returns *uncertain*, which the
-caller turns into `MAYBE` rather than a guess. Product names go through a 250-product alias
-table (every pair verified against the NVD) and then the NVD CPE dictionary, and a single CPE
-is returned only for an exact, unrivalled match. Versions are looked up in the dictionary and
-used in the dictionary's spelling (`u5` → `update_5`, a deprecated entry → its replacement);
-a version that is not there is kept as typed and announced.
+numerically, qualifier words by rank (`alpha < beta < rc < release < patch < sp < update`), one
+or two letters glued to digits are a patch letter ordered as text (`1.0.2k > 1.0.2j`,
+`1.1.1z < 1.1.1za < 1.1.1zb`) unless digits follow (`1.0a1` is alpha 1), and anything resting
+on a word it does not know returns *uncertain*, which the caller turns into `MAYBE` rather than
+a guess. Product names go through a 250-product alias table (every pair verified against the
+NVD) and then the NVD CPE dictionary, and a single CPE is returned only for an exact, unrivalled
+name match. Versions are looked up in the dictionary and used in the dictionary's spelling
+(`u5` → `update_5`, a deprecated entry → its replacement); a version that is not there is kept
+as typed and announced.
 
 ## Install
 
@@ -103,9 +160,9 @@ bash vulnlookup/install.sh          # --link to symlink, --project for project-l
 pwsh vulnlookup/install.ps1         # Windows
 ```
 
-Then `/vulnlookup <question>` (Claude Code, Hermes), `$vulnlookup` (Codex), or just ask:
-the skill triggers on CVE / CPE / EPSS / KEV wording. Other agents: see
-[AGENTS.md](AGENTS.md) for the contract and a prompt block.
+Then `/vulnlookup <question>` (Claude Code, Hermes), `$vulnlookup` (Codex), or just ask: the
+skill triggers on CVE / CPE / EPSS / KEV wording. Other agents: see [AGENTS.md](AGENTS.md) for
+the contract and a prompt block.
 
 Requirements: Python 3.10 or newer. Nothing else: the scripts are standard library only.
 
@@ -117,6 +174,7 @@ python $S cve CVE-2021-44228
 python $S product "apache httpd 2.4.49" --kev --poc --recommend
 python $S product openssl --years 2019-2024 --severity HIGH --format md
 python $S product "apache httpd" --version-from 2.0 --kev --style executive
+python $S product "openssl 1.1.1u" --sort epss --limit 10 --scan0
 python $S resolve "log4j 2.14.1"
 python $S bulk --products skills/vulnlookup/assets/products.example.txt --format csv > out.csv
 python $S kev --recent 20
@@ -124,17 +182,18 @@ python $S epss CVE-2021-44228 CVE-2021-41773
 python $S --help
 ```
 
-Exit codes: `0` done · `1` error · `2` usage · `3` ambiguous product (candidates printed) ·
-`4` nothing found · `5` offline and not cached.
+Exit codes: `0` done · `1` error · `2` usage · `3` ambiguous product (candidates printed) · `4`
+nothing found · `5` offline and not cached. Input files may be UTF-8 (with or without a BOM) or
+UTF-16, as PowerShell writes them; output is UTF-8 even through a Windows pipe.
 
 ### Speed and the key
 
 The NVD allows 5 requests per rolling 30 s without a key and 50 with one. The script paces
-itself and persists the window on disk so several processes share it, backs off on 403 / 429
-/ 503, batches EPSS 100 ids at a time and caches everything (KEV 24 h, EPSS 24 h, CPE
-dictionary 7 d, CVE results 6 h; `--ttl cve=1` overrides, `--offline` answers from the cache,
-`cache stats|clear|path`). A product query is one or two NVD requests; a list of N CVE ids
-is N requests, because the API has no bulk id lookup.
+itself and persists the window on disk so several processes share it, backs off on 403 / 429 /
+503, batches EPSS 100 ids at a time and caches everything (KEV 24 h, EPSS 24 h, CPE dictionary
+7 d, CVE results 6 h; `--ttl cve=1` overrides, `--offline` answers from the cache and says when
+an answer is stale, `cache stats|clear|path`). A product query is one or two NVD requests; a
+list of N CVE ids is N requests, because the API has no bulk id lookup.
 
 A key (free, [nvd.nist.gov/developers/request-an-api-key](https://nvd.nist.gov/developers/request-an-api-key))
 is optional:
@@ -147,28 +206,46 @@ python $S key clear
 NVD_API_KEY=… python $S …    # the environment wins; CI and containers
 ```
 
-The key is sent in the `apiKey` header to `services.nvd.nist.gov` and nowhere else, and never
-reaches the cache, the output or the logs. Threat model in [SECURITY.md](SECURITY.md).
+The key is sent in the `apiKey` header to `services.nvd.nist.gov` and nowhere else (a redirect
+is followed only to https on the same host), and never reaches the cache, the output or the
+logs. Threat model in [SECURITY.md](SECURITY.md).
 
-## Architecture
+## Open it in SCAN 0.0
+
+[SCAN 0.0](https://scan0.offensiveadhd.com) is the same engine in a browser tab: a sortable
+table, verdict toggles, the matched criteria one click away, exports. `--scan0` adds a link per
+subject that opens the same query there, so a terminal answer becomes something you can click,
+share in a ticket or hand to someone without the skill:
 
 ```
-  you ──► agent (classifies the request: SKILL.md §1, one command) ──► vulnlookup.py
-                                                                          │
-            ┌─────────────────────────────────────────────────────────────┤
-            │  vl/resolve.py   aliases.json ──► NVD CPE dictionary ──► one CPE, or exit 3
-            │  vl/sources.py   NVD CVE API (virtualMatchString, paged)     ─┐
-            │                  FIRST EPSS (batched)   CISA KEV (daily)      ├─► vl/cache.py
-            │  vl/cpe.py       parse · compare versions · walk configurations · verdict + bounds
-            │  vl/enrich.py    row = CVSS, EPSS, KEV, CWE, refs · exploit evidence · remediation
-            │  vl/render.py    table | json | md | csv | brief  ×  terse | analyst | executive
-            │  vl/http.py      pacing (5/50 per 30 s, shared on disk) · backoff · https only
-            │  vl/keystore.py  NVD_API_KEY → OS credential store → 0600 file
-            └─────────────────────────────────────────────────────────────┘
-                     only CVE ids, CPE strings and product keywords ever leave the machine
+$ vulnlookup product "apache httpd 2.4.49" --kev --severity HIGH --scan0 --format brief --style terse
+CVE-2021-41773  9.8 CRIT  EPSS 0.999  KEV+ransomware  EXACT
+CVE-2021-42013  9.8 CRIT  EPSS 0.999  KEV+ransomware  EXACT
+CVE-2024-38475  9.1 CRIT  EPSS 0.779  KEV  RANGE
+
+open in SCAN 0.0: https://scan0.offensiveadhd.com/?cpe=cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*&sev=7&kev=1
 ```
 
-The repository layout follows the Agent Skills format:
+The link is plain GET parameters, which SCAN 0.0 reads on load:
+
+| Parameter | From |
+|---|---|
+| `cve=CVE-…,CVE-…` | a `cve` query, five ids per link (SCAN 0.0 looks up five per search) |
+| `cpe=cpe:2.3:…` | a `cpe` query, or a `product` that resolved to exactly one CPE |
+| `q=nginx%201.18.0` | a `product` the NVD files under several vendors: the typed text, which SCAN 0.0 resolves with the same alias table |
+| `kev=1` | `--kev` (and `--ransomware`, the closest view there) |
+| `sev=7` | `--severity` / `--min-cvss`, the stricter of the two |
+| `epss=0.1` | `--min-epss` |
+| `filter=CWE-79` | a single `--cwe` |
+
+`--years`, `--version-from`, `--limit` and a second `--cwe` have no counterpart there, so the
+page may show more rows than the terminal did. The link is printed, never fetched or opened;
+whoever opens it sends the query string to the host that serves the page. JSON carries the
+links as a `scan0` list, Markdown as `[Open in SCAN 0.0](…)`, CSV on stderr so stdout stays a
+clean CSV. `VULNLOOKUP_SCAN0_URL` points them at your own copy (SCAN 0.0 is static HTML).
+
+<details>
+<summary>The repository layout</summary>
 
 ```
 skills/vulnlookup/
@@ -177,53 +254,57 @@ skills/vulnlookup/
 ├── references/              aliases.json · api-notes.md · cpe-matching.md · output-styles.md
 └── assets/                  example input files for bulk
 tests/                       pytest, offline against recorded fixtures; test_live.py opt-in
-docs/                        test-cases.md · security-audit.md · demo.svg / demo.html · make-demo.py
+docs/                        test-cases.md · security-audit.md · media/ (the pictures above) · demo/ (the recording)
 AGENTS.md  SECURITY.md  CONTRIBUTING.md  install.sh  install.ps1  .claude-plugin/  .codex-plugin/
 ```
+
+</details>
 
 ## Tests
 
 ```bash
 python -m pip install pytest ruff
-python -m pytest -q                       # ~175 tests, offline, ~30 s
+python -m pytest -q                       # 237 tests, offline, under a minute
 python -m ruff check . && python -m ruff format --check .
 python tests/check_skill.py               # the skill-format gate CI runs
 VULNLOOKUP_LIVE=1 python -m pytest tests/test_live.py -q   # a dozen real requests
 ```
 
-What is covered, prompt by prompt and case by case, is in
-[docs/test-cases.md](docs/test-cases.md): every query kind, the ambiguity path, the
-no-false-positive range checks (Ragnarok/Apache, OpenSSL letters, pre-release boundaries,
-negated nodes, deprecated dictionary entries), output determinism (run twice, diff; cached and
-uncached), the key-store paths. CI runs it on Ubuntu, Windows and macOS with Python 3.10 to
-3.13, plus ruff, the skill-format check and CodeQL.
+What is covered, prompt by prompt and case by case, is in [docs/test-cases.md](docs/test-cases.md):
+every query kind, the ambiguity path, the no-false-positive range checks (Ragnarok/Apache,
+OpenSSL letters up to `1.1.1zb`, pre-release boundaries, negated nodes, deprecated dictionary
+entries), output determinism (run twice, diff; cached and uncached), the key-store paths, the
+`--scan0` links, and [`tests/test_regressions.py`](tests/test_regressions.py): fourteen wrong
+answers a review found on 2026-11-27, each pinned by a test before it was fixed. CI runs it on
+Ubuntu, Windows and macOS with Python 3.10 to 3.13, plus ruff, the skill-format check and
+CodeQL.
 
 ## Security
 
-Three hosts, HTTPS GET only, nothing but CVE ids / CPE strings / product keywords in the
-query string, no shell, no string-built URLs, no dependencies, no code from the network, no
-writes outside the cache and config directories. The key handling is described above. The
-full self-audit with file references is [docs/security-audit.md](docs/security-audit.md);
-reporting is in [SECURITY.md](SECURITY.md).
+Three hosts, HTTPS GET only, nothing but CVE ids / CPE strings / product keywords in the query
+string, no shell, no string-built URLs, no dependencies, no code from the network, no writes
+outside the cache and config directories. The key handling is described above. The full
+self-audit with file references is [docs/security-audit.md](docs/security-audit.md); reporting
+is in [SECURITY.md](SECURITY.md).
 
 ## Limits, honestly
 
 - **The NVD is the source.** A CVE with no CPE data (`Awaiting Analysis`, `Received`,
-  `Deferred`) is invisible to every CPE matcher including this one. The NVD's enrichment
-  backlog since 2024 is real. A `cve` lookup by id still works for those.
-- **`ANY` records are trusted as written.** When the NVD says every version, so does the
-  tool, with the verdict `ANY` so you can weigh it.
-- **The comparator is deterministic; the data is not.** When they disagree the disagreement
-  is a counted row (`NVD-only`, `MAYBE`), not a silence.
+  `Deferred`) is invisible to every CPE matcher including this one. The NVD's enrichment backlog
+  since 2024 is real. A `cve` lookup by id still works for those.
+- **`ANY` records are trusted as written.** When the NVD says every version, so does the tool,
+  with the verdict `ANY` so you can weigh it.
+- **The comparator is deterministic; the data is not.** When they disagree the disagreement is a
+  counted row (`NVD-only`, `MAYBE`), not a silence.
 - **EPSS is a probability, KEV is a list.** Neither is proof of exposure; `--poc` is evidence
   found in the references, never a verdict on exploitability, and says so in every output.
 - **`--recommend` is a checklist from the record** (fixed versions implied by
-  `versionEndExcluding`, Patch and Vendor Advisory links, the KEV deadline), not vendor
-  guidance.
-- **Platforms.** No platform given means `COND` stays `COND`. Add `--on "windows 10"` and it
-  resolves.
-- **Rate limits are the NVD's.** A long list of CVE ids takes minutes unkeyed; the skill
-  tells the model to say so first.
+  `versionEndExcluding`, Patch and Vendor Advisory links, the KEV deadline), not vendor guidance.
+- **Platforms.** No platform given means `COND` stays `COND`. `--on "windows 10"` settles a
+  record that names every version of the platform; a record that names a range of it needs the
+  platform's version too (`--on "apache http server 2.2.0"`).
+- **Rate limits are the NVD's.** A long list of CVE ids takes minutes unkeyed; the skill tells
+  the model to say so first.
 
 ## License
 

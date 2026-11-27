@@ -98,7 +98,7 @@ def _columns(rows: list[dict[str, Any]], style: str) -> tuple[list[str], list[li
         headers += ["Published", "CWE"]
     if has_verdict:
         headers.append("Match")
-    if style == "analyst":
+    if style == "analyst" and has_verdict:  # a CVE looked up by id matched no target
         headers.append("Matched criteria")
     body = []
     for r in rows:
@@ -106,13 +106,25 @@ def _columns(rows: list[dict[str, Any]], style: str) -> tuple[list[str], list[li
         if has_poc:
             cells.append(_poc(r))
         if style != "terse":
-            cells += [r.get("published", ""), ",".join(r.get("cwe") or [])[:24]]
+            cells += [r.get("published", ""), _cwe_cell(r.get("cwe") or [])]
         if has_verdict:
             cells.append(r.get("verdict", ""))
-        if style == "analyst":
+        if style == "analyst" and has_verdict:
             cells.append(_matched_line(r)[:110])
         body.append(cells)
     return headers, body
+
+
+def _cwe_cell(cwes: list[str], width: int = 24) -> str:
+    """Whole ids only: ``CWE-20,CWE-400,+2``, never ``CWE-20,CWE-400,CWE-5``."""
+    out = ""
+    for i, c in enumerate(cwes):
+        more = f",+{len(cwes) - i}" if i else f"+{len(cwes)}"
+        nxt = (out + "," if out else "") + c
+        if len(nxt) > width or (i < len(cwes) - 1 and len(nxt) + len(f",+{len(cwes) - i - 1}") > width):
+            return out + more if out else c[:width]
+        out = nxt
+    return out
 
 
 def render_table(result: dict[str, Any], style: str) -> str:
@@ -131,6 +143,7 @@ def render_table(result: dict[str, Any], style: str) -> str:
             out.append("")
             out.append(_analyst_block(r))
     out.extend(_footer(result, style))
+    out.extend(_links(result))
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -173,8 +186,13 @@ def _analyst_block(r: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+UNVERIFIED = ("COND", "MAYBE", "NVD-only")
+
+
 def _executive_summary(result: dict[str, Any]) -> str:
-    rows = result["rows"]
+    shown = result["rows"]
+    rows = [r for r in shown if r.get("verdict") not in UNVERIFIED]  # a CVE lookup has no verdict: confirmed by id
+    extra = len(shown) - len(rows)
     n = len(rows)
     kev = sum(1 for r in rows if r.get("kev"))
     crit = sum(1 for r in rows if (r.get("cvss") or {}).get("severity") == "CRITICAL")
@@ -186,6 +204,7 @@ def _executive_summary(result: dict[str, Any]) -> str:
         f"{n} CVE(s) confirmed against the subject: {crit} critical, {high} high; {kev} in CISA KEV; "
         f"{hot} with EPSS >= 0.1"
         + (f"; {poc} with exploit evidence (public PoC or in the wild)" if any("exploit_evidence" in r for r in rows) else "")
+        + (f"; {extra} more shown unverified (COND, MAYBE, NVD-only), not counted here" if extra else "")
         + ".",
     ]
     top = sorted(rows, key=lambda r: (0 if r.get("kev") else 1, -((r.get("cvss") or {}).get("score") or 0), r["id"]))[:5]
@@ -205,14 +224,36 @@ def _footer(result: dict[str, Any], style: str) -> list[str]:
     notes = result.get("notes") or []
     excl = result.get("excluded") or {}
     if excl and style != "terse":
-        parts = [f"{k} {v}" for k, v in sorted(excl.items()) if v]
-        if parts:
+        if result.get("unverified_shown"):
+            shown = [f"{k} {v}" for k, v in sorted(excl.items()) if v and k != "PLATFORM"]
+            never = [f"{k} {v}" for k, v in sorted(excl.items()) if v and k == "PLATFORM"]
             out.append("")
-            out.append("Not counted (shown with --include-unverified): " + ", ".join(parts))
+            if shown:
+                out.append("Shown, not confirmed: " + ", ".join(shown))
+            if never:
+                out.append("Never shown (the product is only the platform): " + ", ".join(never))
+        else:
+            parts = [f"{k} {v}" for k, v in sorted(excl.items()) if v]
+            if parts:
+                out.append("")
+                out.append("Not counted (shown with --include-unverified): " + ", ".join(parts))
+    if result.get("below_floor") and style != "terse":
+        out.append("")
+        out.append(f"Below the --version-from floor, not shown: {result['below_floor']}")
     if notes and style != "terse":
         out.append("")
         out.extend(f"note: {n}" for n in notes)
     return out
+
+
+def _links(result: dict[str, Any], md: bool = False) -> list[str]:
+    """--scan0: the same query, opened in the browser version. Asked for, so in every style."""
+    links = result.get("scan0") or []
+    if not links:
+        return []
+    if md:
+        return [""] + [f"[Open in SCAN 0.0]({u})" for u in links]
+    return [""] + [f"open in SCAN 0.0: {u}" for u in links]
 
 
 # ---------------------------------------------------------------------- md / csv / brief / json
@@ -246,6 +287,7 @@ def render_md(result: dict[str, Any], style: str) -> str:
                 out.append("  " + item if item.startswith("- ") else "- " + item)  # remediation steps nest
     for line in _footer(result, style):
         out.append(line)
+    out.extend(_links(result, md=True))
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -323,6 +365,7 @@ def render_brief(result: dict[str, Any], style: str) -> str:
                 bits.append("fix " + r["fixed_versions"][0])
             out.append("  ".join(bits))
     out.extend(_footer(result, style))
+    out.extend(_links(result))
     return "\n".join(out).rstrip() + "\n"
 
 

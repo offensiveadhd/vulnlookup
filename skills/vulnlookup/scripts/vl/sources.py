@@ -40,6 +40,7 @@ class Sources:
     client: Client
     cache: Cache
     stale: list[str] = field(default_factory=list)  # cache keys answered stale under --offline
+    notes: list[str] = field(default_factory=list)  # what the answer had to do without
 
     # ------------------------------------------------------------------ plumbing
     def _get(self, source: str, key: str, url: str, reduce: Any = None) -> Fetched:
@@ -166,8 +167,11 @@ class Sources:
 
         try:
             return self._get("kev", "feed", KEV, reduce).value
-        except OfflineError:
-            raise
+        except OfflineError:  # KEV is enrichment, like EPSS: the NVD record carries its own KEV fields
+            note = "KEV feed not in the cache; KEV status is the NVD record's own (no ransomware field)"
+            if note not in self.notes:
+                self.notes.append(note)
+            return {"catalogVersion": None, "count": 0, "byId": {}}
         except Exception as e:
             print(f"warning: KEV feed unavailable ({e}); falling back to the NVD's cisaExploitAdd field", file=sys.stderr)
             return {"catalogVersion": None, "count": 0, "byId": {}}

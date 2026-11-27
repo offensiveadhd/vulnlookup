@@ -3,7 +3,7 @@ name: vulnlookup
 description: Passive vulnerability lookup - CVE, CPE, EPSS and CISA KEV - against the NVD, FIRST and CISA, with no scanning and no guessing. Use it whenever the user names a CVE id, asks what is known or filed against a product or a version ("is nginx 1.18 vulnerable", "CVEs for openssl 1.1.1", "what hits Apache httpd 2.4.49"), pastes a CPE string or a Server header, asks for EPSS scores, exploit probability, whether something is in KEV / actively exploited / has a public PoC, wants a remediation or patch checklist for a CVE list, or wants vulnerabilities filtered by severity, year, CWE or exploitation. Also use it for bulk jobs (a file of CVEs, CPEs or products) and for resolving a product name to its CPE. Scripts do the lookups deterministically; you only classify the request and, when the dictionary is ambiguous, pick or ask.
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   author: offensiveadhd
   hermes:
     tags: [cve, cpe, epss, kev, nvd, vulnerability-management, passive, security]
@@ -58,6 +58,7 @@ the local verification, so the counts stay honest:
 | "what do we patch", "remediation", "fix versions" | `--recommend` |
 | "the worst first", "top 10" | `--sort cvss` or `--sort epss`, `--limit 10` |
 | "show me the ones you dropped" | `--include-unverified` |
+| "open it in the browser", "a link I can share", "show me in SCAN 0.0" | `--scan0` (prints a link; never opens or fetches it) |
 
 Example mission, one command: *"Apache httpd above 2.0 that is in KEV, with PoC evidence and
 what to do about each"*:
@@ -119,8 +120,8 @@ NVD configuration tree, and the matched criteria with its bounds:
 | `EXACT` | yes | a vulnerable criteria names this exact version |
 | `RANGE` | yes | inside a `versionStart…`/`versionEnd…` range the comparator can prove |
 | `ANY` | yes | the vulnerable criteria is `*` with no range: every version. True more often than not; say "the NVD lists every version" rather than "confirmed for this version" |
-| `LISTED` | yes | product query without a version: the product is named vulnerable; nothing was checked against a version |
-| `COND` | no (counted) | matches, but the configuration is an `AND` with a platform the user did not name ("vulnerable when running on Windows"). Offer `--on "<platform>"` |
+| `LISTED` | yes | the target had no version (a product query without one, or a family such as `windows_10_1809` filed by build number): the product is named vulnerable; nothing was checked against a version |
+| `COND` | no (counted) | matches, but the configuration is an `AND` with a platform the user did not name ("vulnerable when running on Windows"). Offer `--on "<platform>"`; a platform with no version settles an any-version criteria, a range needs the platform's version (`--on "apache http server 2.2.0"`) |
 | `MAYBE` | no (counted) | the comparator will not guess: an unknown word in the version, a pre-release on a range boundary, an update the record wants that the user did not give. The reason is in `why` |
 | `PLATFORM` | never | the product appears only as `vulnerable: false`, the thing the real bug runs on. This is where most CPE false positives come from |
 | `NVD-only` | no (counted) | the NVD's matcher returned it, no node fits locally. Kept countable so a comparator disagreement never hides a finding |

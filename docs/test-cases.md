@@ -20,7 +20,7 @@ Python 3.10 to 3.13.
 | P7 | "what is filed against openssl at all" | product only | `product openssl` | every row `LISTED`; three vendor pairs queried (openssl, openssl_project, …) |
 | P8 | "openssl CVEs between 2019 and 2024, markdown please" | product+years | `product openssl --years 2019-2024 --format md` | Markdown table, published 2019…2024 only |
 | P9 | "apache httpd above 2.x that is in KEV, with PoC evidence and what to do" | product+floor, mission | `product "apache httpd" --version-from 2.0 --kev --poc --recommend` | KEV rows whose criteria reach 2.0+, `Exploit` column, `remediation:` lists |
-| P10 | "ragnarok online control panel 4.3.4a on apache" | product+os | `product "ragnarok online control panel 4.3.4a" --on "apache http server"` | COND resolves to EXACT when the platform is named (engine-level test; the panel is not in the alias table so this goes through the dictionary) |
+| P10 | "ragnarok online control panel 4.3.4a on apache" | product+os | `product "ragnarok online control panel 4.3.4a" --on "apache http server"` | COND resolves to EXACT when the platform is named (live 2026-11-27 with `--pick a:ragnarok_online_control_panel_project:ragnarok_online_control_panel`: `CVE-2007-4723 … EXACT`) |
 | P11 | "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*" | one CPE | `cpe "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"` | as P4 without the resolution step |
 | P12 | "check these" + a file of 40 CVE ids | bulk CVEs | `cve --file ids.txt` (warn: 40 NVD requests ≈ 4 min unkeyed) | one table, `not in the NVD: …` note for typos |
 | P13 | "run this list of packages at these versions" | many-to-many | `bulk --products list.txt` | one section per line; ambiguous lines reported, not guessed |
@@ -72,6 +72,27 @@ file is well formed and no spelling is claimed twice.
 | Options order | before and after the subcommand give the same bytes |
 | Key | file store set/status/clear with the warning; junk rejected; env wins and reaches only `services.nvd.nist.gov`; key never in output or cache |
 | Cache | stats, clear by source, path |
+
+### `tests/test_regressions.py` — the 2026-11-27 review (40 tests)
+
+Fourteen wrong answers found by a review, each pinned before it was fixed: two-letter OpenSSL
+suffixes (`1.1.1u < 1.1.1za < 1.1.1zb`, live: 0 → 34 CVEs for openssl 1.1.1u); a trailing
+`u` / `p` kept in the version (`openssl 1.1.1u`) while `openssh 9.3p1` still splits; `--on`
+without a version confirms an any-version platform, not a range, and a vulnerable platform is
+never the finding; aliases spelled with a number (`windows 10`, `windows server 2019`);
+family targets (`windows_10_1809`) are `LISTED`, not `MAYBE`; `1.0.0-rc1 < 1.0`; the vendor
+and entry-count bonuses cannot make a partial name match "exact"; the executive summary
+counts only confirmed rows; `--limit -1` is a usage error; `--version-from` keeps
+`nvd_returned == confirmed + excluded`; `--offline` without a cached KEV feed still answers,
+and a stale `cve` answer says so; UTF-8-with-BOM and UTF-16 input files; a cp1252 stdout;
+redirects only to https on the same host, so the key cannot follow one elsewhere; range bounds shown without the NVD's CPE escapes (`11.5(1)`, not `11.5\(1\)`).
+
+### `tests/test_scan0.py` — `--scan0` links (24 tests)
+
+The URL for each query kind (`cve` in fives, `cpe`, `q`), percent-encoding, every filter
+mapping and the ones left out, `VULNLOOKUP_SCAN0_URL` (http(s) only), one link per subject in
+`cpe` and `bulk`, every format (CSV keeps stdout pure, the link goes to stderr), and no
+request is ever made for the link.
 
 ### `tests/test_http_cache.py` — plumbing (13 tests)
 

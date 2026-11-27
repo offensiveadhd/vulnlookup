@@ -1,6 +1,6 @@
 """CPE 2.3 strings, version ordering and configuration matching.
 
-A port of the engine that SCAN 0.0 (offensiveadhd-scan0) proved in the browser, kept
+A port of the engine that SCAN 0.0 (https://scan0.offensiveadhd.com) proved in the browser, kept
 deterministic and dependency-free:
 
 * formatted-string binding (NISTIR 7695 6.2): ``\\``-escaping, ``*`` = ANY, ``-`` = NA,
@@ -229,7 +229,9 @@ def vtokens(v: str, q: dict[str, int] | None = None) -> list[_Tok]:
             elif t in q:
                 rank = q[t]
             elif att and last and len(t) <= 2:
-                rank = 1
+                # OpenSSL's letters run past z: 1.1.1y < 1.1.1z < 1.1.1za < 1.1.1zb, plain string order
+                out.append(_Tok(False, t, att, 1, True))
+                continue
             out.append(_Tok(False, t, att, rank))
     return out
 
@@ -259,6 +261,9 @@ def vcmp(a: str, b: str, q: dict[str, int] | None = None) -> Cmp:
             sign = 1 if x else -1
             if all(t.num and t.v == "0" for t in rest):
                 return Cmp(0, certain)
+            # 1.0.0-rc1 against 1.0: the extra zeros say nothing; the rc decides
+            while rest and rest[0].num and rest[0].v == "0":
+                rest = rest[1:]
             t = rest[0]
             if t.num:
                 return Cmp(sign, certain)
@@ -390,7 +395,7 @@ def match_version(cm: dict[str, Any], crit: Cpe, tgt: Cpe, q: dict[str, int] | N
                 continue
             c = vcmp(v, bound, q)
             if v == eff:
-                bounds.append(f"{label} {bound}")
+                bounds.append(f"{label} {unescape(bound)}")
             if not c.certain:
                 certain = False
                 whys.append(f"cannot order {v} against {bound}")
@@ -487,14 +492,29 @@ class NodeEval:
     criteria: list[str]
 
 
-def eval_node(node: dict[str, Any], targets: list[Cpe], q: dict[str, int] | None = None) -> NodeEval:
+def _any_version(cm: dict[str, Any]) -> bool:
+    """The criteria names every version of its product (``*`` or ``-``, no range)."""
+    crit = parse_cpe(cm.get("criteria", ""))
+    return crit is not None and crit.version in (ANY, NA) and not any(cm.get(k) for k in RANGE_KEYS)
+
+
+def eval_node(
+    node: dict[str, Any], targets: list[Cpe], q: dict[str, int] | None = None, platforms: list[Cpe] | tuple[Cpe, ...] = ()
+) -> NodeEval:
+    """``platforms`` are what the user said the target runs on (``--on``). They can satisfy a
+    running-on criteria (``vulnerable: false``), and when the user gave no version they satisfy
+    one that names every version; they are never the vulnerable thing, and never a hit."""
     hits: list[Hit] = []
     any_t = any_u = any_f = False
     all_foreign = True
     for cm in node.get("cpeMatch") or []:
+        vulnerable = cm.get("vulnerable", True) is not False
         best: CriteriaMatch | None = None
-        for t in targets:
+        for t in list(targets) + ([] if vulnerable else list(platforms)):
             r = match_criteria(cm, t, q)
+            is_platform = any(t is p for p in platforms)
+            if is_platform and r.r == U and r.why == "version unspecified" and _any_version(cm):
+                r.r, r.why = T, ""
             if best is None or r.r > best.r or (r.r == best.r and not r.foreign and best.foreign):
                 r.target = t
                 best = r
@@ -508,8 +528,8 @@ def eval_node(node: dict[str, Any], targets: list[Cpe], q: dict[str, int] | None
             any_u = True
         elif not best.foreign:
             any_f = True
-        if best.r != F:
-            hits.append(Hit(cm, best, cm.get("vulnerable", True) is not False))
+        if best.r != F and not any(best.target is p for p in platforms):
+            hits.append(Hit(cm, best, vulnerable))
     op = (node.get("operator") or "OR").upper()
     if all_foreign:
         val = U
@@ -552,9 +572,12 @@ class Verdict:
         return out
 
 
-def eval_cve(cve: dict[str, Any], targets: list[Cpe], q: dict[str, int] | None = None) -> Verdict:
-    """The verdict for one CVE record against the targets: walk every configuration, the best
-    hit wins, every equally-ranked distinct node is kept so the output can show them all."""
+def eval_cve(
+    cve: dict[str, Any], targets: list[Cpe], q: dict[str, int] | None = None, platforms: list[Cpe] | tuple[Cpe, ...] = ()
+) -> Verdict:
+    """The verdict for one CVE record against the targets (and the platforms they run on): walk
+    every configuration, the best hit wins, every equally-ranked distinct node is kept so the
+    output can show them all."""
     best = Verdict()
 
     def consider(verdict: str, hit: Hit, platforms: list[str]) -> None:
@@ -572,7 +595,7 @@ def eval_cve(cve: dict[str, Any], targets: list[Cpe], q: dict[str, int] | None =
             best.matched.append(hit)
 
     for cfg in cve.get("configurations") or []:
-        nodes = [eval_node(n, targets, q) for n in cfg.get("nodes") or []]
+        nodes = [eval_node(n, targets, q, platforms) for n in cfg.get("nodes") or []]
         op = (cfg.get("operator") or "OR").upper()
         for n in nodes:
             if n.negate:
@@ -620,4 +643,4 @@ def fixed_versions(cve: dict[str, Any], target: Cpe, q: dict[str, int] | None = 
                 end = cm.get("versionEndExcluding")
                 if end and match_criteria(cm, target, q).r != F:
                     out.add(end)
-    return sorted(out, key=lambda v: [(t.num, int(t.v) if t.num else t.v) for t in vtokens(v)])
+    return [unescape(v) for v in sorted(out, key=lambda v: [(t.num, int(t.v) if t.num else t.v) for t in vtokens(v)])]

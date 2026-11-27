@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 NVD_HOST = "services.nvd.nist.gov"
-USER_AGENT = "vulnlookup/1.0 (+https://github.com/offensiveadhd/vulnlookup)"
+USER_AGENT = "vulnlookup/1.1 (+https://github.com/offensiveadhd/vulnlookup)"
 
 NVD_WINDOW_S = 30.0
 NVD_PUBLIC_PER_WINDOW = 5
@@ -50,12 +50,26 @@ def build_url(base: str, params: dict[str, Any]) -> str:
     return base + ("?" + urllib.parse.urlencode(items, safe=":*") if items else "")
 
 
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to https on the same host. urllib's default handler would carry
+    the ``apiKey`` header to another host, or down to plain http."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+        if new.scheme != "https" or new.netloc != old.netloc:
+            raise urllib.error.HTTPError(newurl, code, f"refusing a redirect to {new.scheme}://{new.netloc}", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(SafeRedirect)
+
+
 def _default_fetch(url: str, headers: dict[str, str]) -> tuple[int, bytes]:
     if not url.startswith("https://"):
         raise ValueError(f"refusing a non-https URL: {url[:40]}")
     req = urllib.request.Request(url, headers=headers, method="GET")  # noqa: S310 (https enforced above)
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
+        with _OPENER.open(req, timeout=60) as resp:
             return resp.status, resp.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read() if e.fp else b""

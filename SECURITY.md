@@ -15,7 +15,9 @@ Three hosts, HTTPS only, GET only:
 | `www.cisa.gov` | nothing but the GET for the public KEV JSON | the KEV catalogue |
 
 No hostnames, IPs, file paths, user names or scan data are ever sent anywhere. The tool
-does not phone home; there is no "ours" to phone.
+does not phone home; there is no "ours" to phone. A redirect is followed only to https on the
+same host, so the key cannot be carried anywhere else. `--scan0` prints a link to SCAN 0.0
+with the query in it; the tool never opens it.
 
 ## What is stored
 
