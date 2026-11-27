@@ -98,7 +98,7 @@ def _columns(rows: list[dict[str, Any]], style: str) -> tuple[list[str], list[li
         headers += ["Published", "CWE"]
     if has_verdict:
         headers.append("Match")
-    if style == "analyst":
+    if style == "analyst" and has_verdict:  # a CVE looked up by id matched no target
         headers.append("Matched criteria")
     body = []
     for r in rows:
@@ -106,13 +106,25 @@ def _columns(rows: list[dict[str, Any]], style: str) -> tuple[list[str], list[li
         if has_poc:
             cells.append(_poc(r))
         if style != "terse":
-            cells += [r.get("published", ""), ",".join(r.get("cwe") or [])[:24]]
+            cells += [r.get("published", ""), _cwe_cell(r.get("cwe") or [])]
         if has_verdict:
             cells.append(r.get("verdict", ""))
-        if style == "analyst":
+        if style == "analyst" and has_verdict:
             cells.append(_matched_line(r)[:110])
         body.append(cells)
     return headers, body
+
+
+def _cwe_cell(cwes: list[str], width: int = 24) -> str:
+    """Whole ids only: ``CWE-20,CWE-400,+2``, never ``CWE-20,CWE-400,CWE-5``."""
+    out = ""
+    for i, c in enumerate(cwes):
+        more = f",+{len(cwes) - i}" if i else f"+{len(cwes)}"
+        nxt = (out + "," if out else "") + c
+        if len(nxt) > width or (i < len(cwes) - 1 and len(nxt) + len(f",+{len(cwes) - i - 1}") > width):
+            return out + more if out else c[:width]
+        out = nxt
+    return out
 
 
 def render_table(result: dict[str, Any], style: str) -> str:

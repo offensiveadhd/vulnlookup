@@ -73,7 +73,7 @@ file is well formed and no spelling is claimed twice.
 | Key | file store set/status/clear with the warning; junk rejected; env wins and reaches only `services.nvd.nist.gov`; key never in output or cache |
 | Cache | stats, clear by source, path |
 
-### `tests/test_regressions.py` — the 2026-11-27 review (39 tests)
+### `tests/test_regressions.py` — the 2026-11-27 review (40 tests)
 
 Fourteen wrong answers found by a review, each pinned before it was fixed: two-letter OpenSSL
 suffixes (`1.1.1u < 1.1.1za < 1.1.1zb`, live: 0 → 34 CVEs for openssl 1.1.1u); a trailing

@@ -316,6 +316,16 @@ def test_escaped_bounds_are_shown_unescaped():
     assert C.match_criteria(rec["configurations"][0]["nodes"][0]["cpeMatch"][0], tgt).bounds == [">= 11.0", "< 11.5(1)"]
 
 
+# ---------------------------------------------------------------- 16. the analyst table of a CVE lookup
+
+
+def test_cve_lookup_table_has_no_empty_matched_column_and_whole_cwe_ids(fetch):
+    code, text = run(fetch, "cve", "CVE-2021-44228")
+    header, _, row = text.splitlines()[:3]
+    assert "Matched criteria" not in header and "Match" not in header.split()
+    assert "CWE-20,CWE-400,+2" in row and "CWE-502,C " not in row
+
+
 # ---------------------------------------------------------------- 14. redirects keep the key home
 
 
