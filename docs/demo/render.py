@@ -63,7 +63,11 @@ SCREENS = [
         "cmds": [
             {
                 "i": 6,
-                "color": [(r"^open in SCAN 0\.0", ORANGE), (r"^Act first|^  - |^\d+ CVE", INK), (r"^Not counted|^Subject", MUTED)],
+                "color": [
+                    (r"^open in SCAN 0\.0", ORANGE),
+                    (r"^Act first|^  - |^\d+ CVE", INK),
+                    (r"^Not counted|^Subject", MUTED),
+                ],
             },
         ],
         "hold": 7.0,
