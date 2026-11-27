@@ -109,6 +109,8 @@ def split_version(tok: str) -> tuple[str, str]:
     """``7.4.0alpha1`` -> (7.4.0, alpha1); ``1.1.1k`` stays whole (a patch letter)."""
     tok = re.sub(r"^v(?=\d)", "", tok.strip(), flags=re.IGNORECASE)
     m = GLUED_RE.match(tok)
+    if m and re.fullmatch(r"[a-z]", m.group(2), re.IGNORECASE):
+        return tok.lower(), C.ANY  # 1.1.1u, 1.0.2p: a patch letter; 9.3p1 (a number after it) is an update
     if m:
         return re.sub(r"[.\-_]+$", "", m.group(1)), m.group(2).lower()
     return tok.lower(), C.ANY
@@ -125,6 +127,7 @@ class Candidate:
     title: str = ""
     entries: int = 0
     deprecated: bool = False
+    base: float = 0.0  # the name match alone, before the vendor and entry-count bonuses
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -218,6 +221,7 @@ def rank_groups(q: Query, entries: list[dict[str, Any]]) -> list[Candidate]:
                 if overlap <= 0:
                     continue
                 score, reason = 0.2 * overlap, "partial word overlap"
+        base = score
         if vendor and vset & qset and score < 0.95:
             score += 0.05
         n = len(ents)
@@ -228,7 +232,7 @@ def rank_groups(q: Query, entries: list[dict[str, Any]]) -> list[Candidate]:
             reason += "; every entry is deprecated"
         title = next((e["title"] for e in sorted(ents, key=lambda x: x["cpeName"]) if e.get("title")), "")
         title = re.sub(r"\s+\d[\w.\-]*(\s.*)?$", "", title) if title else ""
-        out.append(Candidate(key, min(1.0, score), reason, title, n, dep))
+        out.append(Candidate(key, min(1.0, score), reason, title, n, dep, base - (0.3 if dep else 0.0)))
     out.sort(key=lambda c: (-round(c.confidence, 4), c.cpe))
     return out
 
@@ -238,19 +242,24 @@ def decide(q: Query, cands: list[Candidate]) -> Resolution:
         return Resolution("none", q, via="dictionary")
     top = cands[0]
     second = cands[1].confidence if len(cands) > 1 else 0.0
-    exact = [c for c in cands if c.confidence >= 0.95]
-    if len(exact) == 1 and top.confidence >= 0.95 and not top.deprecated:
+    # "exact" is decided on the name match alone: the bonuses rank candidates, they do not settle one
+    exact = [c for c in cands if c.base >= 0.95]
+    if len(exact) == 1 and exact[0] is top and not top.deprecated:
         return Resolution("ok", q, [top.cpe], "dictionary", cands[:8])
-    if top.confidence >= 0.85 and top.confidence - second >= 0.3 and not top.deprecated:
+    if top.base >= 0.85 and top.confidence - second >= 0.3 and not top.deprecated:
         return Resolution("ok", q, [top.cpe], "dictionary", cands[:8])
     return Resolution("ambiguous", q, [], "dictionary", cands[:8])
 
 
 def resolve(q: Query, sources: Any) -> Resolution:
     """Alias table, then the dictionary. ``sources`` needs ``cpe_keyword(text)``."""
-    hit = None if os.environ.get("VULNLOOKUP_NO_ALIAS") else resolve_alias(q)  # the env var is for demos and tests
-    if hit:
-        return hit
+    if not os.environ.get("VULNLOOKUP_NO_ALIAS"):  # the env var is for demos and tests
+        hit = resolve_alias(q)
+        if hit is None and q.has_version and q.update == C.ANY:
+            # "windows 10", "windows server 2019": the number is part of the product's name
+            hit = resolve_alias(Query(norm_text(q.text + " " + q.version), raw=q.raw))
+        if hit:
+            return hit
     if not q.text:
         return Resolution("none", q)
     entries = sources.cpe_keyword(q.text)

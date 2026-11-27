@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import __version__, enrich, keystore, render, resolve
+from . import __version__, enrich, keystore, render, resolve, scan0
 from . import cpe as C
 from .cache import Cache
 from .http import Client, HttpError, OfflineError, have_network_override
@@ -30,6 +30,13 @@ CVE_RE = re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE)
 
 
 # ---------------------------------------------------------------------- arguments
+
+
+def non_negative(s: str) -> int:
+    n = int(s)
+    if n < 0:
+        raise argparse.ArgumentTypeError(f"wants 0 or more, got {n}")
+    return n
 
 
 def add_common(p: argparse.ArgumentParser, suppress: bool) -> None:
@@ -57,7 +64,7 @@ def add_common(p: argparse.ArgumentParser, suppress: bool) -> None:
         default=dflt("id"),
         help="row order; ties always break on the CVE id, so the output is stable",
     )
-    g.add_argument("--limit", type=int, default=dflt(0), help="keep the first N rows after sorting")
+    g.add_argument("--limit", type=non_negative, default=dflt(0), help="keep the first N rows after sorting")
     g.add_argument(
         "--poc", action="store_true", default=f_, help="classify exploit evidence from the references (evidence, not a verdict)"
     )
@@ -67,6 +74,12 @@ def add_common(p: argparse.ArgumentParser, suppress: bool) -> None:
         action="store_true",
         default=f_,
         help="also show records the local check could not confirm (COND, MAYBE, NVD-only), flagged",
+    )
+    g.add_argument(
+        "--scan0",
+        action="store_true",
+        default=f_,
+        help="add a link that opens the same query in SCAN 0.0, the browser version (printed, never opened)",
     )
     g.add_argument("--verbose", "-v", action="store_true", default=f_, help="log every request to stderr")
     f = p.add_argument_group("filters (composable)")
@@ -164,17 +177,26 @@ def make_sources(a: argparse.Namespace, fetch: Any = None) -> Sources:
     return Sources(client, cache)
 
 
+def read_text(file: str) -> str:
+    """A text file as people save it: UTF-8 with or without a BOM, or UTF-16 with one
+    (PowerShell 5.1's ``>`` and ``Out-File`` write that)."""
+    data = Path(file).read_bytes()
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return data.decode("utf-16")
+    return data.decode("utf-8-sig")
+
+
 def read_ids(values: list[str], file: str | None) -> list[str]:
     text = " ".join(values or [])
     if file:
-        text += " " + Path(file).read_text("utf-8")
+        text += " " + read_text(file)
     ids = sorted({m.group(0).upper() for m in CVE_RE.finditer(text)})
     return ids
 
 
 def read_lines(file: str) -> list[str]:
     out = []
-    for line in Path(file).read_text("utf-8").splitlines():
+    for line in read_text(file).splitlines():
         line = line.split("#", 1)[0].strip()
         if line:
             out.append(line)
@@ -288,43 +310,59 @@ def lookup_targets(
             seen.setdefault(c["id"], c)
     has_version = any(t.version != C.ANY for t in targets)
     confirmed: list[dict[str, Any]] = []
+    n_confirmed = 0
+    below_floor = 0
     verdicts: dict[str, C.Verdict | None] = {}
     excluded: dict[str, int] = {"COND": 0, "MAYBE": 0, "PLATFORM": 0, "NVD-only": 0}
     unverified: list[dict[str, Any]] = []
     for cid in sorted(seen):
         c = seen[cid]
-        v = C.eval_cve(c, targets + platforms)
-        if not has_version and v.verdict == "MAYBE" and all(h.res.why == "version unspecified" for h in v.matched):
-            v.verdict = "LISTED"  # the product is named vulnerable; no version was given to check
+        v = C.eval_cve(c, targets, platforms=platforms)
+        # every hit is on a target without a version (no version given, or a product family such
+        # as windows_10_1809 that the NVD files with build numbers): named vulnerable, unchecked
+        if v.verdict == "MAYBE" and v.matched and all(h.res.why == "version unspecified" for h in v.matched):
+            v.verdict = "LISTED"
             v.why = ""
-        if a.version_from and not has_version and not version_reaches(c, targets, a.version_from):
-            continue
         verdicts[cid] = v
+        # --version-from filters like the other filters: after the verdict, so the counts stay whole
+        below = bool(a.version_from) and not has_version and not version_reaches(c, targets, a.version_from)
+        below_floor += below
         if v.confirmed or v.verdict == "LISTED":
-            confirmed.append(c)
+            n_confirmed += 1
+            if not below:
+                confirmed.append(c)
         else:
             key = v.verdict if v.verdict in excluded else "NVD-only"
             excluded[key] += 1
-            if a.include_unverified and v.verdict != "PLATFORM":
+            if a.include_unverified and v.verdict != "PLATFORM" and not below:
                 if v.verdict == "NONE":
                     v.verdict = "NVD-only"
                     v.why = "the NVD's matcher returned it; no configuration node fits the target locally"
                 unverified.append(c)
     records = confirmed + (unverified if a.include_unverified else [])
     rows = finish_rows(records, verdicts, targets[0] if len(targets) == 1 else None, src, a)
-    notes = []
-    if src.stale:
-        notes.append(f"{len(src.stale)} answer(s) came from a stale cache (offline or network failure)")
-    return {
+    result: dict[str, Any] = {
         "subject": subject,
         "targets": [str(t) for t in targets],
         "platforms": [str(p) for p in platforms],
         "nvd_returned": len(seen),
-        "confirmed": len(confirmed),
+        "confirmed": n_confirmed,
         "excluded": {k: v for k, v in excluded.items() if v},
         "rows": rows,
-        "notes": notes,
+        "notes": source_notes(src),
     }
+    if a.version_from:
+        result["below_floor"] = below_floor
+    if a.include_unverified:
+        result["unverified_shown"] = True
+    return result
+
+
+def source_notes(src: Sources) -> list[str]:
+    notes = list(src.notes)
+    if src.stale:
+        notes.append(f"{len(src.stale)} answer(s) came from a stale cache (offline or network failure)")
+    return notes
 
 
 def print_candidates(res: resolve.Resolution) -> None:
@@ -404,8 +442,27 @@ def cmd_product(a: argparse.Namespace, src: Sources, out: Any) -> int:
         "family": res.family,
         "snap": [s.__dict__ for s in snaps],
     }
-    out.write(render.render(result, a.format, a.style))
+    if a.scan0:
+        result["scan0"] = scan0_for_product(res, " ".join(x for x in (a.text, a.version) if x), a)
+    write(result, a, out)
     return EXIT_OK if result["rows"] else EXIT_NOTHING
+
+
+def scan0_for_product(res: resolve.Resolution, typed: str, a: argparse.Namespace) -> list[str]:
+    """One resolved CPE goes as the CPE, so SCAN 0.0 asks exactly what was asked here. Several
+    (a product the NVD files under more than one vendor) go as the typed text, which SCAN 0.0
+    resolves with the same alias table."""
+    targets = res.targets()
+    if len(targets) == 1 and res.status == "ok":
+        return scan0.for_cpe(str(targets[0]), a)
+    return scan0.for_text(typed, a)
+
+
+def write(result: dict[str, Any], a: argparse.Namespace, out: Any) -> None:
+    out.write(render.render(result, a.format, a.style))
+    if a.format == "csv":  # stdout stays a pure CSV
+        for u in result.get("scan0") or []:
+            print(f"open in SCAN 0.0: {u}", file=sys.stderr)
 
 
 def cmd_resolve(a: argparse.Namespace, src: Sources, out: Any) -> int:
@@ -418,8 +475,8 @@ def cmd_resolve(a: argparse.Namespace, src: Sources, out: Any) -> int:
         "pairs": res.pairs,
         "candidates": [c.as_dict() for c in res.candidates],
     }
-    if res.status == "ok" and q.has_version:
-        payload["snap"] = [resolve.snap_version(p, q, src).__dict__ for p in res.pairs]
+    if res.status == "ok" and res.query.has_version:  # "windows 10": the alias took the number
+        payload["snap"] = [resolve.snap_version(p, res.query, src).__dict__ for p in res.pairs]
         payload["cpe"] = [str(t) for t in res.targets()]
     elif res.status == "ok":
         payload["cpe"] = [str(t) for t in res.targets()]
@@ -447,6 +504,8 @@ def cmd_cpe(a: argparse.Namespace, src: Sources, out: Any) -> int:
         if t is None or t.vendor == C.ANY or t.product == C.ANY:
             raise SystemExit(f"not a CPE 2.3 name with a vendor and a product: {name!r}")
         r = lookup_targets([t], [], str(t), src, a)
+        if a.scan0:
+            r["scan0"] = scan0.for_cpe(str(t), a)
         results.append(r)
         if r["rows"]:
             rc = EXIT_OK
@@ -468,9 +527,11 @@ def cmd_cve(a: argparse.Namespace, src: Sources, out: Any) -> int:
         "subject": ", ".join(ids) if len(ids) <= 5 else f"{len(ids)} CVE ids",
         "rows": rows,
         "not_found": missing,
-        "notes": [f"not in the NVD: {', '.join(missing)}"] if missing else [],
+        "notes": ([f"not in the NVD: {', '.join(missing)}"] if missing else []) + source_notes(src),
     }
-    out.write(render.render(result, a.format, a.style))
+    if a.scan0:
+        result["scan0"] = scan0.for_cves(ids, a)
+    write(result, a, out)
     return EXIT_OK if rows else EXIT_NOTHING
 
 
@@ -495,11 +556,14 @@ def cmd_bulk(a: argparse.Namespace, src: Sources, out: Any) -> int:
                     "rows": [],
                     "resolution": {"status": res.status, "candidates": [c.as_dict() for c in res.candidates]},
                     "notes": [f"{res.status}: {len(res.candidates)} candidate(s); resolve this line separately"],
+                    **({"scan0": scan0.for_text(line, a)} if a.scan0 else {}),
                 }
             )
             continue
-        snaps = [resolve.snap_version(p, q, src) for p in res.pairs] if q.has_version else []
+        snaps = [resolve.snap_version(p, res.query, src) for p in res.pairs] if res.query.has_version else []
         r = lookup_targets(res.targets(), [], subject_line(res, snaps), src, a)
+        if a.scan0:
+            r["scan0"] = scan0_for_product(res, line, a)
         results.append(r)
         if r["rows"]:
             rc = EXIT_OK
@@ -519,6 +583,9 @@ def emit_many(results: list[dict[str, Any]], a: argparse.Namespace, out: Any) ->
                 text += "subject," + rows[0] + "\n"
             text += "".join(_csv_quote(r["subject"]) + "," + line + "\n" for line in rows[1:])
         out.write(text)
+        for r in results:
+            for u in r.get("scan0") or []:
+                print(f"open in SCAN 0.0: {u}", file=sys.stderr)
         return
     for i, r in enumerate(results):
         if i:
@@ -659,7 +726,18 @@ def cmd_cache(a: argparse.Namespace, out: Any) -> int:
 # ---------------------------------------------------------------------- main
 
 
+def utf8_stream(stream: Any) -> None:
+    """Descriptions carry characters like ≤ and é. A pipe or a redirect on Windows defaults to
+    cp1252, which cannot encode them, and Python would stop mid-output; write UTF-8 instead."""
+    enc = (getattr(stream, "encoding", "") or "").lower().replace("-", "")
+    if enc != "utf8" and hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None, out: Any = None, fetch: Any = None) -> int:
+    if out is None:
+        utf8_stream(sys.stdout)
+        utf8_stream(sys.stderr)
     out = out or sys.stdout
     parser = build_parser()
     a = parser.parse_args(argv)

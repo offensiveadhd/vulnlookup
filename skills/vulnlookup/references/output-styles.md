@@ -19,6 +19,32 @@ in the body; the dates shown are data (published, KEV added, the EPSS score's da
 | `analyst` (default) | + published, CWE, matched criteria | yes: vector, EPSS percentile + date, KEV dates, CWE, matched nodes and bounds, platforms, fixed versions, exploit evidence, remediation, description | no | yes |
 | `executive` | + published, CWE | no | yes: counts, KEV, EPSS, PoC, "act first" | yes |
 
+## `--scan0`: the same query in the browser
+
+`--scan0` adds a link per subject that opens the query in
+[SCAN 0.0](https://scan0.offensiveadhd.com), the browser version, in every format and style:
+`open in SCAN 0.0: <url>` at the end of `table` and `brief`, `[Open in SCAN 0.0](<url>)` in
+`md`, a `scan0` list in `json`, and on stderr for `csv` so stdout stays a pure CSV. Nothing is
+fetched or opened; the link is printed.
+
+The link is GET parameters: `?cve=` (five ids per link, so 12 ids give three links), `?cpe=`
+(a `cpe` query, or a `product` that resolved to exactly one CPE), `?q=` (the typed text, for
+a product filed under several vendors). The filters SCAN 0.0 can show ride along: `--kev` and
+`--ransomware` as `kev=1`, `--min-cvss` / `--severity` as `sev=` (minimum CVSS, the stricter
+of the two), `--min-epss` as `epss=`, a single `--cwe` as `filter=`. `--years`,
+`--version-from`, `--limit` and a second `--cwe` have no counterpart there and stay out, so
+SCAN 0.0 may show more rows than vulnlookup did. `VULNLOOKUP_SCAN0_URL` points the links at
+another copy of SCAN 0.0.
+
+```
+$ vulnlookup product "apache httpd 2.4.49" --kev --severity HIGH --scan0 --format brief --style terse
+CVE-2021-41773  9.8 CRIT  EPSS 0.999  KEV+ransomware  EXACT
+CVE-2021-42013  9.8 CRIT  EPSS 0.999  KEV+ransomware  EXACT
+CVE-2024-38475  9.1 CRIT  EPSS 0.779  KEV  RANGE
+
+open in SCAN 0.0: https://scan0.offensiveadhd.com/?cpe=cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*&sev=7&kev=1
+```
+
 ## Samples (recorded 2026-11-01; EPSS values move daily)
 
 ### `product "apache httpd 2.4.49" --kev --format brief --style terse`
