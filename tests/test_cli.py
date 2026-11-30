@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import io
 import json
+from urllib.parse import urlsplit
 
 import pytest
 from vl import cli
@@ -386,8 +387,9 @@ def test_key_env_wins_and_is_sent_only_to_nvd(fetch, monkeypatch):
         return fetch(url, headers)
 
     run(spy, "cve", "CVE-2021-44228")
-    nvd = [h for u, h in seen.items() if "nvd.nist.gov" in u]
-    others = [h for u, h in seen.items() if "nvd.nist.gov" not in u]
+    # by host, exactly as vl/http.py decides: a substring would also match evil.example/?nvd.nist.gov
+    nvd = [h for u, h in seen.items() if urlsplit(u).hostname == "services.nvd.nist.gov"]
+    others = [h for u, h in seen.items() if urlsplit(u).hostname != "services.nvd.nist.gov"]
     assert nvd and all(h.get("apiKey") == "ENVKEYENVKEYENVKEYENVKEY" for h in nvd)
     assert others and all("apiKey" not in h for h in others)
     code, text = run(fetch, "key", "status")
