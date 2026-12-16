@@ -10,12 +10,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest, macos-latest]
+        os: [ubuntu-24.04, windows-latest]
         python: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          # One macOS job, not four, and it does not fail the run. GitHub's macOS arm64 pool is
+          # short: since 2026-12-09 a job that waits more than 15 min is dropped as "not acquired
+          # by Runner" before any test runs, and on a private repository each macOS minute costs
+          # ten. A real macOS failure still shows on the job; it just cannot block a merge.
+          - os: macos-latest
+            python: "3.13"
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install "pytest>=8,<10"

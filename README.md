@@ -276,8 +276,9 @@ OpenSSL letters up to `1.1.1zb`, pre-release boundaries, negated nodes, deprecat
 entries), output determinism (run twice, diff; cached and uncached), the key-store paths, the
 `--scan0` links, and [`tests/test_regressions.py`](tests/test_regressions.py): fourteen wrong
 answers a review found on 2026-11-27, each pinned by a test before it was fixed. CI runs it on
-Ubuntu, Windows and macOS with Python 3.10 to 3.13, plus ruff, the skill-format check and
-CodeQL.
+Ubuntu and Windows with Python 3.10 to 3.13 and on macOS with 3.13 (advisory: GitHub's macOS
+pool drops queued jobs, so that one cannot block a merge), plus ruff, the skill-format check
+and CodeQL.
 
 ## Security
 
