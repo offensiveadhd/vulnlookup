@@ -10,6 +10,7 @@ from __future__ import annotations
 import io
 import json
 import pathlib
+from urllib.parse import urlsplit
 
 import pytest
 from conftest import FakeFetch
@@ -208,7 +209,7 @@ def test_index_command_status_and_ids(ifetch):
     code, text = run(ifetch, "index", "CVE-2021-44228", "--format", "json")
     d = json.loads(text)
     assert code == 0 and d["index"]["built"] and d["official"]["CVE-2021-44228"]
-    assert not [u for u in ifetch.calls if "nvd.nist.gov" in u.split("/")[2]]  # the index only
+    assert not [u for u in ifetch.calls if urlsplit(u).hostname == "services.nvd.nist.gov"]  # the index only
 
 
 def test_scan0_export_feeds_back_in(ifetch, tmp_path):
