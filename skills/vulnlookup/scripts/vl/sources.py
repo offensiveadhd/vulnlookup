@@ -4,6 +4,8 @@
 * NVD CPE API 2.0        services.nvd.nist.gov/rest/json/cpes/2.0
 * FIRST EPSS             api.first.org/data/v1/epss
 * CISA KEV catalogue     www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+* with --index only:     SCAN 0.0's official index, raw.githubusercontent.com/offensiveadhd/scan0/data/
+                         (static files; the path names a year and a bucket of 100 ids, see index.py)
 
 Only CVE ids, CPE strings and product keywords ever leave the machine, as query parameters to
 those hosts. ``--offline`` answers from the cache and marks stale entries.
@@ -15,8 +17,9 @@ import sys
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import index as IX
 from .cache import Cache
-from .http import Client, OfflineError, build_url
+from .http import Client, HttpError, OfflineError, build_url
 
 NVD_CVES = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 NVD_CPES = "https://services.nvd.nist.gov/rest/json/cpes/2.0"
@@ -41,6 +44,7 @@ class Sources:
     cache: Cache
     stale: list[str] = field(default_factory=list)  # cache keys answered stale under --offline
     notes: list[str] = field(default_factory=list)  # what the answer had to do without
+    index_info: dict[str, Any] | None = None  # set once --index has read SCAN 0.0's index
 
     # ------------------------------------------------------------------ plumbing
     def _get(self, source: str, key: str, url: str, reduce: Any = None) -> Fetched:
@@ -175,6 +179,85 @@ class Sources:
         except Exception as e:
             print(f"warning: KEV feed unavailable ({e}); falling back to the NVD's cisaExploitAdd field", file=sys.stderr)
             return {"catalogVersion": None, "count": 0, "byId": {}}
+
+    # ------------------------------------------------------------------ SCAN 0.0's official index
+    def _note(self, text: str) -> None:
+        if text not in self.notes:
+            self.notes.append(text)
+
+    def _index_file(self, loc: str, rel: str, source: str, reduce: Any) -> Any:
+        """One file of the index, reduced; a file the index does not have reads as None."""
+        if IX.is_local(loc):
+            raw = IX.read_local(loc, rel)
+            return None if raw is None else reduce(raw)
+        try:
+            return self._get(source, loc + rel, loc + rel, reduce).value
+        except HttpError as e:
+            if e.status != 404:
+                raise
+            self.cache.put(source, loc + rel, None)  # no file for this bucket: nothing filed there
+            return None
+
+    def index_meta(self) -> dict[str, Any] | None:
+        """meta.json of SCAN 0.0's index, or None (with a note) when it cannot be read."""
+        try:
+            loc = IX.location()
+            meta = self._index_file(loc, "meta.json", "index-meta", IX.slim_meta)
+        except OfflineError:
+            self._note("the official index is not in the cache; rows carry no 'official' entries")
+            return None
+        except Exception as e:  # the index is enrichment: the NVD's answer stands without it
+            print(f"warning: the official index is unavailable ({e})", file=sys.stderr)
+            self._note("the official index could not be read; rows carry no 'official' entries")
+            return None
+        if not meta or not meta.get("format"):
+            self._note(f"no index this version reads at {loc}; rows carry no 'official' entries")
+            return None
+        failing = [s["name"] for s in meta["sources"] if not s["ok"]]
+        self.index_info = {
+            "at": loc,
+            "built": meta["built"],
+            "cves": meta["cves"],
+            "programs": len(meta["sources"]),
+            "failing": failing,
+        }
+        return meta
+
+    def official(self, ids: list[str]) -> dict[str, list[dict[str, Any]]]:
+        """What the official programs in SCAN 0.0's index say about each id, named and ordered
+        (governments, vendors, distributions, projects). Ids with nothing filed are left out."""
+        meta = self.index_meta()
+        if meta is None:
+            return {}
+        loc = self.index_info["at"] if self.index_info else IX.location()
+        groups: dict[str, list[str]] = {}
+        for i in sorted({x.upper() for x in ids}):
+            rel = IX.shard(i)
+            if rel:
+                groups.setdefault(rel, []).append(i)
+        out: dict[str, list[dict[str, Any]]] = {}
+        missing = 0
+        for rel, group in groups.items():
+
+            def reduce(j: Any, group: list[str] = group) -> dict[str, Any]:
+                d = j if isinstance(j, dict) else {}
+                return {k: IX.slim_entries(v) for k, v in d.items() if isinstance(k, str) and IX.CVE_ID.match(k)}
+
+            try:
+                shard = self._index_file(loc, rel, "index", reduce) or {}
+            except OfflineError:
+                missing += 1
+                continue
+            except Exception as e:
+                print(f"warning: the official index failed for {rel} ({e})", file=sys.stderr)
+                missing += 1
+                continue
+            for i in group:
+                if shard.get(i):
+                    out[i] = IX.named(shard[i], meta)
+        if missing:
+            self._note(f"{missing} file(s) of the official index could not be read (offline or a network failure)")
+        return out
 
 
 # ---------------------------------------------------------------------- slimming

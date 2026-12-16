@@ -20,6 +20,7 @@ from typing import Any
 
 from . import __version__, enrich, keystore, render, resolve, scan0
 from . import cpe as C
+from . import index as IX
 from .cache import Cache
 from .http import Client, HttpError, OfflineError, have_network_override
 from .sources import Sources
@@ -27,6 +28,7 @@ from .sources import Sources
 EXIT_OK, EXIT_ERROR, EXIT_USAGE, EXIT_AMBIGUOUS, EXIT_NOTHING, EXIT_OFFLINE = 0, 1, 2, 3, 4, 5
 
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE)
+TTL_SOURCES = ("kev", "epss", "cpe", "cve", "index", "index-meta")
 
 
 # ---------------------------------------------------------------------- arguments
@@ -81,6 +83,13 @@ def add_common(p: argparse.ArgumentParser, suppress: bool) -> None:
         default=f_,
         help="add a link that opens the same query in SCAN 0.0, the browser version (printed, never opened)",
     )
+    g.add_argument(
+        "--index",
+        action="store_true",
+        default=f_,
+        help="add what official programs say (EUVD, CISA ICS, BSI, CERT-FR, Microsoft, Debian, Alpine, ...) "
+        "from SCAN 0.0's nightly index; prebuilt, up to a day old, never mixed with the NVD's answer",
+    )
     g.add_argument("--verbose", "-v", action="store_true", default=f_, help="log every request to stderr")
     f = p.add_argument_group("filters (composable)")
     f.add_argument("--min-cvss", type=float, default=d)
@@ -98,7 +107,9 @@ def add_common(p: argparse.ArgumentParser, suppress: bool) -> None:
     n = p.add_argument_group("network and cache")
     n.add_argument("--offline", action="store_true", default=f_, help="answer from the cache only")
     n.add_argument("--no-cache", action="store_true", default=f_)
-    n.add_argument("--ttl", action="append", default=dflt([]), metavar="SOURCE=HOURS", help="override a TTL: kev, epss, cpe, cve")
+    n.add_argument(
+        "--ttl", action="append", default=dflt([]), metavar="SOURCE=HOURS", help="override a TTL: kev, epss, cpe, cve, index"
+    )
     n.add_argument("--cache-dir", default=d, help="override the cache directory")
 
 
@@ -149,6 +160,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = add("epss", "EPSS scores for CVE ids")
     s.add_argument("ids", nargs="+")
 
+    s = add("index", "SCAN 0.0's official index: when it was built and which programs it read")
+    s.add_argument("ids", nargs="*", help="only what the index holds for these CVE ids (no NVD request)")
+
     s = add("key", "the optional NVD API key (raises the rate limit from 5 to 50 requests per 30 s)")
     s.add_argument("action", choices=("set", "status", "clear"))
     s.add_argument("value", nargs="?", help="the key (set); omit to read it from stdin")
@@ -156,7 +170,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = add("cache", "the local cache")
     s.add_argument("action", choices=("stats", "clear", "path"))
-    s.add_argument("--source", choices=("kev", "epss", "cpe", "cve"))
+    s.add_argument("--source", choices=("kev", "epss", "cpe", "cve", "index", "index-meta"))
     return p
 
 
@@ -167,8 +181,8 @@ def make_sources(a: argparse.Namespace, fetch: Any = None) -> Sources:
     ttl: dict[str, int] = {}
     for item in a.ttl:
         k, _, v = item.partition("=")
-        if k not in ("kev", "epss", "cpe", "cve") or not v:
-            raise SystemExit(f"--ttl wants SOURCE=HOURS with SOURCE in kev, epss, cpe, cve; got {item!r}")
+        if k not in TTL_SOURCES or not v:
+            raise SystemExit(f"--ttl wants SOURCE=HOURS with SOURCE in {', '.join(TTL_SOURCES)}; got {item!r}")
         ttl[k] = int(float(v) * 3600)
     cache = Cache(Path(a.cache_dir) if a.cache_dir else None, ttl, enabled=not a.no_cache)
     key, _where = keystore.get_key()
@@ -263,15 +277,18 @@ def passes_filters(row: dict[str, Any], a: argparse.Namespace, years: tuple[int,
     return True
 
 
-def sort_rows(rows: list[dict[str, Any]], how: str) -> None:
+def sort_key(how: str) -> Any:
     if how == "cvss":
-        rows.sort(key=lambda r: (-((r.get("cvss") or {}).get("score") or 0), r["id"]))
-    elif how == "epss":
-        rows.sort(key=lambda r: (-((r.get("epss") or {}).get("epss") or 0), r["id"]))
-    elif how == "published":
-        rows.sort(key=lambda r: (r.get("published") or "", r["id"]))
-    else:
-        rows.sort(key=lambda r: r["id"])
+        return lambda r: (-((r.get("cvss") or {}).get("score") or 0), r["id"])
+    if how == "epss":
+        return lambda r: (-((r.get("epss") or {}).get("epss") or 0), r["id"])
+    if how == "published":
+        return lambda r: (r.get("published") or "", r["id"])
+    return lambda r: r["id"]
+
+
+def sort_rows(rows: list[dict[str, Any]], how: str) -> None:
+    rows.sort(key=sort_key(how))
 
 
 def finish_rows(
@@ -285,18 +302,26 @@ def finish_rows(
     epss = src.epss(ids) if ids else {}
     kev = src.kev() if ids else {}
     years = parse_years(a.years)
-    rows = []
+    # filter, sort and cut first, then enrich: --index fetches files only for the rows shown
+    kept = []
     for c in records:
         row = enrich.build_row(c, verdicts.get(c["id"]), epss.get(c["id"].upper()), enrich.kev_of(c, kev), target)
+        if passes_filters(row, a, years):
+            kept.append((c, row))
+    by_row = sort_key(a.sort)
+    kept.sort(key=lambda t: by_row(t[1]))
+    if a.limit:
+        kept = kept[: a.limit]
+    official = src.official([r["id"] for _, r in kept]) if getattr(a, "index", False) and kept else {}
+    rows = []
+    for c, row in kept:
+        if official.get(row["id"].upper()):
+            row["official"] = official[row["id"].upper()]
         if a.poc or a.recommend:
             enrich.add_poc(row, c)
         if a.recommend:
             row["recommend"] = enrich.recommend(row, c)
-        if passes_filters(row, a, years):
-            rows.append(row)
-    sort_rows(rows, a.sort)
-    if a.limit:
-        rows = rows[: a.limit]
+        rows.append(row)
     return rows
 
 
@@ -360,6 +385,14 @@ def lookup_targets(
 
 def source_notes(src: Sources) -> list[str]:
     notes = list(src.notes)
+    info = getattr(src, "index_info", None)
+    if info:
+        notes.append(
+            f"'official' entries: SCAN 0.0's index built {info['built'] or 'on an unknown date'} from "
+            f"{info['programs']} official programs' own feeds; prebuilt, so up to a day old, and kept apart from the NVD"
+        )
+        if info["failing"]:
+            notes.append("the index's last read failed for: " + ", ".join(info["failing"]) + " (their earlier entries stay)")
     if src.stale:
         notes.append(f"{len(src.stale)} answer(s) came from a stale cache (offline or network failure)")
     return notes
@@ -677,6 +710,41 @@ def cmd_epss(a: argparse.Namespace, src: Sources, out: Any) -> int:
     return EXIT_OK if scores else EXIT_NOTHING
 
 
+def cmd_index(a: argparse.Namespace, src: Sources, out: Any) -> int:
+    """The index's state, or what it holds for some ids. Reads the index only, never the NVD."""
+    meta = src.index_meta()
+    if meta is None:
+        for n in src.notes:
+            print(f"note: {n}", file=sys.stderr)
+        return EXIT_NOTHING
+    info = dict(src.index_info or {})
+    ids = read_ids(a.ids, None) if a.ids else []
+    if ids:
+        got = src.official(ids)
+        if a.format == "json":
+            print(json.dumps({"index": info, "official": {i: got.get(i, []) for i in ids}}, indent=2, sort_keys=True), file=out)
+        else:
+            for n, i in enumerate(ids):
+                if n:
+                    print("", file=out)
+                print(f"{i}  " + ("" if got.get(i) else "nothing in the official index"), file=out)
+                for line in render.official_lines(got.get(i) or []):
+                    print(line, file=out)
+            print("", file=out)
+            for note in source_notes(src):
+                print(f"note: {note}", file=out)
+        return EXIT_OK if got else EXIT_NOTHING
+    if a.format == "json":
+        print(json.dumps({"index": info, "sources": meta["sources"]}, indent=2, sort_keys=True), file=out)
+        return EXIT_OK
+    print(f"SCAN 0.0 official index at {info['at']}", file=out)
+    print(f"built {info['built'] or '?'}: {info['cves']} CVE ids from {info['programs']} programs", file=out)
+    for s in sorted(meta["sources"], key=lambda s: (IX.KIND_ORDER.get(s["kind"], 9), s["name"].lower())):
+        state = "ok    " if s["ok"] else "FAILED"
+        print(f"  {state} {s['kind'][:12]:12s} {s['name'][:34]:34s} {s['cves']:>7} ids  read {s['fetched'] or '?'}", file=out)
+    return EXIT_OK
+
+
 def cmd_key(a: argparse.Namespace, out: Any) -> int:
     if a.action == "status":
         st = keystore.status()
@@ -758,6 +826,7 @@ def main(argv: list[str] | None = None, out: Any = None, fetch: Any = None) -> i
             "bulk": cmd_bulk,
             "kev": cmd_kev,
             "epss": cmd_epss,
+            "index": cmd_index,
         }[a.cmd](a, src, out)
         if a.verbose:
             print(f"[{src.client.requests} request(s), waited {src.client.waited:.1f}s for the rate limit]", file=sys.stderr)

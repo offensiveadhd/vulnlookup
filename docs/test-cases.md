@@ -87,12 +87,24 @@ counts only confirmed rows; `--limit -1` is a usage error; `--version-from` keep
 and a stale `cve` answer says so; UTF-8-with-BOM and UTF-16 input files; a cp1252 stdout;
 redirects only to https on the same host, so the key cannot follow one elsewhere; range bounds shown without the NVD's CPE escapes (`11.5(1)`, not `11.5\(1\)`).
 
-### `tests/test_scan0.py` — `--scan0` links (24 tests)
+### `tests/test_scan0.py` — `--scan0` links (30 tests)
 
-The URL for each query kind (`cve` in fives, `cpe`, `q`), percent-encoding, every filter
-mapping and the ones left out, `VULNLOOKUP_SCAN0_URL` (http(s) only), one link per subject in
+The URL for each query kind (`cve` up to 200 ids per link, `cpe`, `q`), in the hash and never
+the query string, percent-encoding, every filter mapping and the ones left out, `--sort` in
+the page's spelling, the parameters in the order the page writes them, `VULNLOOKUP_SCAN0_URL` (http(s) only), one link per subject in
 `cpe` and `bulk`, every format (CSV keeps stdout pure, the link goes to stderr), and no
 request is ever made for the link.
+
+### `tests/test_index.py` — `--index`, SCAN 0.0's official index (23 tests)
+
+A trimmed copy of the published `data` branch (`tests/fixtures/index`: the real `meta.json`,
+the real entries of four ids) served both as the default URL and as a local directory. Shard
+names against the collector's, cleaning like the page's `slimIndex`, an unreadable format,
+governments-first order, off by default, one `meta.json` plus one file per bucket and only for
+rows that survive the filters and `--limit`, the cache, a missing bucket (404) as nothing filed,
+the index down or offline with the NVD answer standing and a note, the local-directory escape
+refused, non-https locations refused, the table / CSV / `--recommend` output, the `index`
+command never asking the NVD, and a SCAN 0.0 JSON export read back by `cve --file`.
 
 ### `tests/test_http_cache.py` — plumbing (13 tests)
 

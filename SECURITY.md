@@ -6,18 +6,20 @@ says what it does touch, what it stores, and how to report a problem. The full a
 
 ## What leaves the machine
 
-Three hosts, HTTPS only, GET only:
+Three hosts, four with `--index`, HTTPS only, GET only:
 
 | Host | What is sent | Why |
 |---|---|---|
 | `services.nvd.nist.gov` | CVE ids, CPE 2.3 strings, product keywords, paging parameters; the `apiKey` header when a key is configured | the CVE and CPE dictionaries |
 | `api.first.org` | CVE ids | EPSS scores |
 | `www.cisa.gov` | nothing but the GET for the public KEV JSON | the KEV catalogue |
+| `raw.githubusercontent.com` (`--index` and `index` only) | the path of a static file: `meta.json`, or `cve/<year>/<n>xx.json`, which names a year and a bucket of a hundred ids, not the id | SCAN 0.0's index of official programs, from its public `data` branch |
 
 No hostnames, IPs, file paths, user names or scan data are ever sent anywhere. The tool
 does not phone home; there is no "ours" to phone. A redirect is followed only to https on the
 same host, so the key cannot be carried anywhere else. `--scan0` prints a link to SCAN 0.0
-with the query in it; the tool never opens it.
+with the query in its hash; the tool never opens it. `VULNLOOKUP_INDEX` may point the index at
+another https URL or a local directory; a local path is never followed outside that directory.
 
 ## What is stored
 

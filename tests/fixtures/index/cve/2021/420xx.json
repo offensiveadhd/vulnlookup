@@ -1,0 +1,231 @@
+{
+ "CVE-2021-42013": [
+  {
+   "s": "bsi",
+   "id": "WID-SEC-2026-4825",
+   "u": "https://wid.cert-bund.de/portal/wid/securityadvisory?name=WID-SEC-2026-4825",
+   "d": "2026-11-26",
+   "v": "high",
+   "t": "Oracle JD Edwards: Mehrere Schwachstellen"
+  },
+  {
+   "s": "jvn",
+   "id": "JVNDB-2021-000090",
+   "u": "https://jvndb.jvn.jp/en/contents/2021/JVNDB-2021-000090.html",
+   "d": "2026-11-18",
+   "v": "high",
+   "c": 7.5,
+   "t": "Apache HTTP Server vulnerable to directory traversal"
+  },
+  {
+   "s": "debian",
+   "id": "apache2",
+   "u": "https://security-tracker.debian.org/tracker/CVE-2021-42013",
+   "f": [
+    [
+     "bookworm",
+     "2.4.51-1"
+    ],
+    [
+     "forky",
+     "2.4.51-1"
+    ],
+    [
+     "trixie",
+     "2.4.51-1"
+    ]
+   ]
+  },
+  {
+   "s": "alpine",
+   "id": "apache2",
+   "u": "https://security.alpinelinux.org/vuln/CVE-2021-42013",
+   "f": [
+    [
+     "3.20",
+     "2.4.51-r0"
+    ],
+    [
+     "3.21",
+     "2.4.51-r0"
+    ],
+    [
+     "3.22",
+     "2.4.51-r0"
+    ],
+    [
+     "3.23",
+     "2.4.51-r0"
+    ],
+    [
+     "3.24",
+     "2.4.51-r0"
+    ],
+    [
+     "3.25",
+     "2.4.51-r0"
+    ],
+    [
+     "edge",
+     "2.4.51-r0"
+    ]
+   ]
+  },
+  {
+   "s": "arch",
+   "id": "AVG-2450",
+   "u": "https://security.archlinux.org/AVG-2450",
+   "v": "critical",
+   "f": [
+    [
+     "apache",
+     "2.4.51-1"
+    ]
+   ]
+  },
+  {
+   "s": "suse",
+   "id": "CVE-2021-42013",
+   "u": "https://www.suse.com/security/cve/CVE-2021-42013.html",
+   "d": "2026-11-22",
+   "v": "critical",
+   "f": [
+    [
+     "SUSE Linux Enterprise Desktop 15 SP6",
+     "apache2-2.4.58-150600.3.2"
+    ],
+    [
+     "SUSE Linux Enterprise Desktop 15 SP7",
+     "apache2-2.4.62-150700.2.2"
+    ],
+    [
+     "SUSE Linux Enterprise Module for Basesystem 15 SP6",
+     "apache2-2.4.58-150600.3.2"
+    ],
+    [
+     "SUSE Linux Enterprise Module for Basesystem 15 SP7",
+     "apache2-2.4.62-150700.2.2"
+    ],
+    [
+     "SUSE Linux Enterprise Module for Server Applications 15 SP7",
+     "apache2-devel-2.4.62-150700.2.1"
+    ],
+    [
+     "SUSE Linux Enterprise Server 15 SP6",
+     "apache2-2.4.58-150600.3.2"
+    ]
+   ]
+  },
+  {
+   "s": "cleanstart",
+   "id": "CLEANSTART-2026-XG20648",
+   "u": "https://github.com/cleanstart-dev/cleanstart-security-advisories/blob/main/advisories/2026/CLEANSTART-2026-XG20648.json",
+   "d": "2026-10-08",
+   "t": "It was found that the fix for CVE-2021-41773 in Apache HTTP Server 2",
+   "f": [
+    [
+     "apache2",
+     "2.4.51-r0"
+    ]
+   ]
+  },
+  {
+   "s": "oracle-cpu",
+   "id": "cpuapr2022",
+   "u": "https://www.oracle.com/security-alerts/cpuapr2022.html",
+   "d": "2022-04-19",
+   "t": "Oracle Critical Patch Update Advisory - April 2022"
+  },
+  {
+   "s": "oracle-cpu",
+   "id": "cpujan2022",
+   "u": "https://www.oracle.com/security-alerts/cpujan2022.html",
+   "d": "2022-01-18",
+   "t": "Oracle Critical Patch Update Advisory - January 2022"
+  },
+  {
+   "s": "mageia",
+   "id": "MGASA-2021-0470",
+   "u": "https://advisories.mageia.org/MGASA-2021-0470.html",
+   "d": "2021-10-08",
+   "t": "Updated apache packages fix security vulnerability",
+   "f": [
+    [
+     "apache",
+     "2.4.51-1.mga8"
+    ]
+   ]
+  },
+  {
+   "s": "photon",
+   "id": "httpd",
+   "u": "https://packages.vmware.com/photon/photon_cve_metadata/",
+   "f": [
+    [
+     "Photon OS 4.0",
+     "2.4.51-1.ph4"
+    ]
+   ]
+  },
+  {
+   "s": "photon",
+   "id": "httpd-devel",
+   "u": "https://packages.vmware.com/photon/photon_cve_metadata/",
+   "f": [
+    [
+     "Photon OS 4.0",
+     "2.4.51-1.ph4"
+    ]
+   ]
+  },
+  {
+   "s": "photon",
+   "id": "httpd-docs",
+   "u": "https://packages.vmware.com/photon/photon_cve_metadata/",
+   "f": [
+    [
+     "Photon OS 4.0",
+     "2.4.51-1.ph4"
+    ]
+   ]
+  },
+  {
+   "s": "photon",
+   "id": "httpd-tools",
+   "u": "https://packages.vmware.com/photon/photon_cve_metadata/",
+   "f": [
+    [
+     "Photon OS 4.0",
+     "2.4.51-1.ph4"
+    ]
+   ]
+  },
+  {
+   "s": "freebsd",
+   "id": "d001c189-2793",
+   "u": "https://vuxml.freebsd.org/freebsd/d001c189-2793-11ec-8fb1-206a8a720317.html",
+   "d": "2021-10-07",
+   "t": "Apache httpd -- Path Traversal and Remote Code Execution",
+   "f": [
+    [
+     "apache24",
+     "2.4.51"
+    ]
+   ]
+  },
+  {
+   "s": "bitnami",
+   "id": "BIT-apache-2021-42013",
+   "u": "https://github.com/bitnami/vulndb/blob/main/data/apache/BIT-apache-2021-42013.json",
+   "d": "2026-09-08",
+   "v": "critical",
+   "t": "Path Traversal and Remote Code Execution in Apache HTTP Server 2.4.49 and 2.4.50 (incomplete fix of CVE-2021-41773)",
+   "f": [
+    [
+     "apache",
+     "2.4.51"
+    ]
+   ]
+  }
+ ]
+}

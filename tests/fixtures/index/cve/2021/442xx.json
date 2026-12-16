@@ -1,0 +1,472 @@
+{
+ "CVE-2021-44228": [
+  {
+   "s": "cisa-ics",
+   "id": "ICSA-21-357-02",
+   "u": "https://www.cisa.gov/news-events/ics-advisories/icsa-21-357-02",
+   "d": "2021-12-23",
+   "t": "Johnson Controls exacq Enterprise Manager"
+  },
+  {
+   "s": "cisa-ics",
+   "id": "ICSA-22-034-01",
+   "u": "https://www.cisa.gov/news-events/ics-advisories/icsa-22-034-01",
+   "d": "2022-03-08",
+   "t": "Sensormatic PowerManage (Update A)"
+  },
+  {
+   "s": "cert-fr",
+   "id": "CERTFR-2026-AVI-1614",
+   "u": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-1614/",
+   "d": "2026-11-24",
+   "t": "Multiples vulnérabilités dans les produits Elastic"
+  },
+  {
+   "s": "debian",
+   "id": "apache-log4j2",
+   "u": "https://security-tracker.debian.org/tracker/CVE-2021-44228",
+   "f": [
+    [
+     "bookworm",
+     "2.15.0-1"
+    ],
+    [
+     "forky",
+     "2.15.0-1"
+    ],
+    [
+     "trixie",
+     "2.15.0-1"
+    ]
+   ]
+  },
+  {
+   "s": "arch",
+   "id": "AVG-2621",
+   "u": "https://security.archlinux.org/AVG-2621",
+   "v": "critical",
+   "f": [
+    [
+     "ghidra",
+     "10.1-1"
+    ]
+   ]
+  },
+  {
+   "s": "arch",
+   "id": "AVG-2622",
+   "u": "https://security.archlinux.org/AVG-2622",
+   "v": "critical",
+   "f": [
+    [
+     "solr",
+     "8.11.0-2"
+    ]
+   ]
+  },
+  {
+   "s": "arch",
+   "id": "AVG-2624",
+   "u": "https://security.archlinux.org/AVG-2624",
+   "v": "critical",
+   "f": [
+    [
+     "openfire",
+     "4.6.5-1"
+    ]
+   ]
+  },
+  {
+   "s": "arch",
+   "id": "AVG-2626",
+   "u": "https://security.archlinux.org/AVG-2626",
+   "v": "critical",
+   "f": [
+    [
+     "zaproxy",
+     "2.11.1-2"
+    ]
+   ]
+  },
+  {
+   "s": "arch",
+   "id": "AVG-2632",
+   "u": "https://security.archlinux.org/AVG-2632",
+   "v": "critical",
+   "f": [
+    [
+     "mediathekview",
+     "13.8.1-1"
+    ]
+   ]
+  },
+  {
+   "s": "suse",
+   "id": "CVE-2021-44228",
+   "u": "https://www.suse.com/security/cve/CVE-2021-44228.html",
+   "d": "2026-11-22",
+   "v": "critical",
+   "f": [
+    [
+     "HPE Helion OpenStack 8",
+     "storm-1.2.3-3.8.2"
+    ],
+    [
+     "SUSE Linux Enterprise Desktop 15 SP4",
+     "log4j-2.16.0-4.10.1"
+    ],
+    [
+     "SUSE Linux Enterprise Desktop 15 SP5",
+     "log4j-2.16.0-4.10.1"
+    ],
+    [
+     "SUSE Linux Enterprise Desktop 15 SP6",
+     "log4j-2.16.0-4.10.1"
+    ],
+    [
+     "SUSE Linux Enterprise Desktop 15 SP7",
+     "log4j-2.16.0-4.10.1"
+    ],
+    [
+     "SUSE Linux Enterprise High Performance Computing 15 SP4",
+     "log4j-2.16.0-4.10.1"
+    ]
+   ]
+  },
+  {
+   "s": "siemens",
+   "id": "SSA-397453",
+   "u": "https://cert-portal.siemens.com/productcert/pdf/ssa-397453.pdf",
+   "d": "2021-12-20",
+   "t": "SSA-397453: Apache Log4j Vulnerabilities (Log4Shell, CVE-2021-44228, CVE-2021-45046) - Impact to Siemens Energy TraceAlertServerPLUS"
+  },
+  {
+   "s": "siemens",
+   "id": "SSA-479842",
+   "u": "https://cert-portal.siemens.com/productcert/pdf/ssa-479842.pdf",
+   "d": "2021-12-23",
+   "t": "SSA-479842: Apache Log4j Vulnerabilities - Impact to Siemens Energy Sensformer / Sensgear (Platform, Basic and Advanced)"
+  },
+  {
+   "s": "siemens",
+   "id": "SSA-661247",
+   "u": "https://cert-portal.siemens.com/productcert/pdf/ssa-661247.pdf",
+   "d": "2022-08-09",
+   "t": "SSA-661247: Apache Log4j Vulnerabilities (Log4Shell, CVE-2021-44228, CVE-2021-45046) - Impact to Siemens Products"
+  },
+  {
+   "s": "siemens",
+   "id": "SSA-714170",
+   "u": "https://cert-portal.siemens.com/productcert/pdf/ssa-714170.pdf",
+   "d": "2022-02-08",
+   "t": "SSA-714170: Apache Log4j Vulnerabilities (Log4Shell, CVE-2021-44228, CVE-2021-45046) - Impact to SPPA-T3000"
+  },
+  {
+   "s": "sick",
+   "id": "SCA-2021-0003",
+   "d": "2021-12-17",
+   "t": "SICK Security Advisory for Apache Log4j (CVE-2021-44228)"
+  },
+  {
+   "s": "schneider",
+   "id": "SESB-2021-347-01",
+   "u": "https://download.schneider-electric.com/files?p_Doc_Ref=SESB-2021-347-01&p_enDocType=Security+and+Safety+Notice&p_File_Name=SESB-2021-347-01_Apache_Log4j_Log4Shell_Vulnerabilities_Security_Notification.pdf",
+   "d": "2022-08-09",
+   "t": "Apache Log4j Vulnerabilities (Log4Shell)"
+  },
+  {
+   "s": "paloalto",
+   "id": "CVE-2021-44228",
+   "u": "https://security.paloaltonetworks.com/CVE-2021-44228",
+   "d": "2022-01-22",
+   "v": "critical",
+   "c": 9.8,
+   "t": "Impact of Log4j Vulnerabilities CVE-2021-44228, CVE-2021-45046, CVE-2021-45105, and CVE-2021-44832"
+  },
+  {
+   "s": "oracle-cpu",
+   "id": "alert-cve-2021-44228",
+   "u": "https://www.oracle.com/security-alerts/alert-cve-2021-44228.html",
+   "d": "2021-12-11",
+   "t": "Oracle Security Alert for CVE-2021-44228 - 10 December 2021"
+  },
+  {
+   "s": "oracle-cpu",
+   "id": "cpujan2022",
+   "u": "https://www.oracle.com/security-alerts/cpujan2022.html",
+   "d": "2022-01-18",
+   "t": "Oracle Critical Patch Update Advisory - January 2022"
+  },
+  {
+   "s": "oracle-cpu",
+   "id": "cpujan2023",
+   "u": "https://www.oracle.com/security-alerts/cpujan2023.html",
+   "d": "2023-01-17",
+   "t": "Oracle Critical Patch Update Advisory - January 2023"
+  },
+  {
+   "s": "oracle-cpu",
+   "id": "cpujul2023",
+   "u": "https://www.oracle.com/security-alerts/cpujul2023.html",
+   "d": "2023-07-18",
+   "t": "Oracle Critical Patch Update Advisory - July 2023"
+  },
+  {
+   "s": "oracle-cpu",
+   "id": "cpuoct2022",
+   "u": "https://www.oracle.com/security-alerts/cpuoct2022.html",
+   "d": "2022-10-18",
+   "t": "Oracle Critical Patch Update Advisory - October 2022"
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2026-1790619390",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_lang/maven/CLSA-2026-1790619390.json",
+   "d": "2026-11-02",
+   "t": "TuxCare security update for org.apache.logging.log4j:log4j-core (3 CVEs)",
+   "f": [
+    [
+     "org.apache.logging.log4j:log4j-core",
+     "2.11.0-tuxcare.2"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2026-1790671828",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_lang/maven/CLSA-2026-1790671828.json",
+   "d": "2026-11-02",
+   "t": "TuxCare security update for org.apache.logging.log4j:log4j-core (3 CVEs)",
+   "f": [
+    [
+     "org.apache.logging.log4j:log4j-core",
+     "2.5-tuxcare.2"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2026-1793745944",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_lang/maven/CLSA-2026-1793745944.json",
+   "d": "2026-12-10",
+   "t": "TuxCare security update for org.apache.logging.log4j:log4j-core (3 CVEs)",
+   "f": [
+    [
+     "org.apache.logging.log4j:log4j-core",
+     "2.10.0-tuxcare.2"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2026-1793879798",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_lang/maven/CLSA-2026-1793879798.json",
+   "d": "2026-12-07",
+   "t": "TuxCare security update for org.apache.logging.log4j:log4j-core (2 CVEs)",
+   "f": [
+    [
+     "org.apache.logging.log4j:log4j-core",
+     "2.7-tuxcare.3"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2026-1793880396",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_lang/maven/CLSA-2026-1793880396.json",
+   "d": "2026-12-07",
+   "t": "TuxCare security update for org.apache.logging.log4j:log4j-core (2 CVEs)",
+   "f": [
+    [
+     "org.apache.logging.log4j:log4j-core",
+     "2.9.1-tuxcare.3"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2026-1793880908",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_lang/maven/CLSA-2026-1793880908.json",
+   "d": "2026-12-07",
+   "t": "TuxCare security update for org.apache.logging.log4j:log4j-core (2 CVEs)",
+   "f": [
+    [
+     "org.apache.logging.log4j:log4j-core",
+     "2.8.2-tuxcare.3"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2026-1796424217",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_lang/maven/CLSA-2026-1796424217.json",
+   "d": "2026-12-07",
+   "t": "TuxCare security update for org.apache.logging.log4j:log4j-core (2 CVEs)",
+   "f": [
+    [
+     "org.apache.logging.log4j:log4j-core",
+     "2.12.1-tuxcare.2"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2026-1796435016",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_lang/maven/CLSA-2026-1796435016.json",
+   "d": "2026-12-10",
+   "t": "TuxCare security update for org.apache.logging.log4j:log4j-core (2 CVEs)",
+   "f": [
+    [
+     "org.apache.logging.log4j:log4j-core",
+     "2.13.3-tuxcare.8"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2026-1796477769",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_lang/maven/CLSA-2026-1796477769.json",
+   "d": "2026-12-10",
+   "t": "TuxCare security update for org.apache.logging.log4j:log4j-core (3 CVEs)",
+   "f": [
+    [
+     "org.apache.logging.log4j:log4j-core",
+     "2.11.2-tuxcare.2"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2026-1796515104",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_lang/maven/CLSA-2026-1796515104.json",
+   "d": "2026-12-07",
+   "t": "TuxCare security update for org.apache.logging.log4j:log4j-core (2 CVEs)",
+   "f": [
+    [
+     "org.apache.logging.log4j:log4j-core",
+     "2.11.1-tuxcare.9"
+    ]
+   ]
+  },
+  {
+   "s": "openeuler",
+   "id": "OESA-2021-1462",
+   "u": "https://www.openeuler.org/en/security/security-bulletins/detail/?id=openEuler-SA-2021-1462",
+   "d": "2026-08-06",
+   "v": "critical",
+   "t": "log4j security update",
+   "f": [
+    [
+     "log4j",
+     "2.13.2-2.oe1"
+    ]
+   ]
+  },
+  {
+   "s": "openeuler",
+   "id": "OESA-2021-1474",
+   "u": "https://www.openeuler.org/en/security/security-bulletins/detail/?id=openEuler-SA-2021-1474",
+   "d": "2026-08-06",
+   "v": "critical",
+   "t": "log4j security update",
+   "f": [
+    [
+     "log4j,mybatis,netty,springframework,wildfly-security-manager,wildfly-elytron,wil",
+     "metrics-3.1.2-3.oe1"
+    ]
+   ]
+  },
+  {
+   "s": "openeuler",
+   "id": "OESA-2022-1943",
+   "u": "https://www.openeuler.org/en/security/security-bulletins/detail/?id=openEuler-SA-2022-1943",
+   "d": "2026-08-06",
+   "v": "critical",
+   "t": "flink security update",
+   "f": [
+    [
+     "flink",
+     "1.12.7-2.oe1"
+    ]
+   ]
+  },
+  {
+   "s": "mageia",
+   "id": "MGASA-2021-0556",
+   "u": "https://advisories.mageia.org/MGASA-2021-0556.html",
+   "d": "2021-12-11",
+   "t": "Updated log4j packages fix security vulnerability",
+   "f": [
+    [
+     "log4j",
+     "2.13.3-1.1.mga8"
+    ]
+   ]
+  },
+  {
+   "s": "freebsd",
+   "id": "1ea05bb8-5d74",
+   "u": "https://vuxml.freebsd.org/freebsd/1ea05bb8-5d74-11ec-bb1e-001517a2e1a4.html",
+   "d": "2021-12-15",
+   "t": "serviio -- affected by log4j vulnerability",
+   "f": [
+    [
+     "serviio",
+     "2.2.1"
+    ]
+   ]
+  },
+  {
+   "s": "freebsd",
+   "id": "3fadd7e4-f8fb",
+   "u": "https://vuxml.freebsd.org/freebsd/3fadd7e4-f8fb-45a0-a218-8fd6423c338f.html",
+   "d": "2021-12-11",
+   "t": "graylog -- include log4j patches",
+   "f": [
+    [
+     "graylog",
+     "4.2.3"
+    ]
+   ]
+  },
+  {
+   "s": "freebsd",
+   "id": "4b1ac5a3-5bd4",
+   "u": "https://vuxml.freebsd.org/freebsd/4b1ac5a3-5bd4-11ec-8602-589cfc007716.html",
+   "d": "2021-12-13",
+   "t": "OpenSearch -- Log4Shell",
+   "f": [
+    [
+     "opensearch",
+     "1.2.1"
+    ]
+   ]
+  },
+  {
+   "s": "freebsd",
+   "id": "515df85a-5cd7",
+   "u": "https://vuxml.freebsd.org/freebsd/515df85a-5cd7-11ec-a16d-001517a2e1a4.html",
+   "d": "2021-12-14",
+   "t": "bastillion -- log4j vulnerability",
+   "f": [
+    [
+     "bastillion",
+     "3.10.00_1"
+    ]
+   ]
+  },
+  {
+   "s": "freebsd",
+   "id": "93a1c9a7-5bef",
+   "u": "https://vuxml.freebsd.org/freebsd/93a1c9a7-5bef-11ec-a47a-001517a2e1a4.html",
+   "d": "2021-12-13",
+   "t": "openhab -- log4j remote code injection",
+   "f": [
+    [
+     "openhab2",
+     "3.1.1"
+    ]
+   ]
+  }
+ ]
+}

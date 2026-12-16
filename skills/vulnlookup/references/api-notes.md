@@ -1,6 +1,6 @@
-# The three APIs, as the tool uses them
+# The three APIs (and SCAN 0.0's index), as the tool uses them
 
-Verified against live responses on 2026-11-01. Nothing else is called.
+Verified against live responses on 2026-11-01; the index on 2026-12-16. Nothing else is called.
 
 ## NVD CVE API 2.0 — `https://services.nvd.nist.gov/rest/json/cves/2.0`
 
@@ -62,6 +62,21 @@ One file (~1.8 MB, ~1,800 entries), cached 24 h. Entry: `cveID`, `vendorProject`
 `catalogVersion` and `dateReleased` from the header and indexes entries by id. When the feed
 cannot be fetched, the NVD record's `cisaExploitAdd` / `cisaActionDue` fields stand in
 (they lack the ransomware flag).
+
+## SCAN 0.0's official index — `https://raw.githubusercontent.com/offensiveadhd/scan0/data/` (`--index` only)
+
+Not an API: static files that SCAN 0.0's `scripts/collect.js` rebuilds each night from the
+feeds of 68 official programs (governments and national CERTs, vendors, distributions,
+projects), published as one commit on the repository's `data` branch. `meta.json` is
+`{format: 1, built, bucket: 100, cves, sources: [{key, name, home, kind, mode, ok, fetched,
+error, entries, cves}]}`; this tool reads format 1 only. `cve/<year>/<n // 100>xx.json` holds a
+hundred ids: `{"CVE-…": [{s, id, u, d, v, c, t, f: [[where, fixed]], x: {exploited, noPatch,
+alert, status}}]}`, empty fields left out; a bucket with nothing filed has no file (404, read as
+empty). The tool cleans entries as the page does (source key `^[a-z][a-z0-9-]{1,30}$`, https
+URLs only, lengths capped, CVSS 0–10) and caches `meta.json` 6 h, a bucket 12 h. Some sources
+are read whole each night, others from a look-back window that grows run by run, so older
+history fills in over time; `ok: false` means the last read failed and the earlier entries
+stayed. `VULNLOOKUP_INDEX` names another https base or a local `collect.js --out` directory.
 
 ## CPE 2.3 (NISTIR 7695 / 7696) in two paragraphs
 

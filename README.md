@@ -70,7 +70,7 @@ the same bytes every time. Only CVE ids, CPE strings and product keywords leave 
 ```mermaid
 flowchart TD
     you["you: free text"] --> agent["agent<br/>classifies the request (SKILL.md §1) into one command"]
-    agent --> cli["vulnlookup.py<br/>cve · cpe · product · resolve · bulk · kev · epss · key · cache"]
+    agent --> cli["vulnlookup.py<br/>cve · cpe · product · resolve · bulk · kev · epss · index · key · cache"]
     cli --> resolve["vl/resolve.py<br/>aliases.json → NVD CPE dictionary → one CPE"]
     resolve -. "exit 3: ambiguous, ranked candidates; the agent picks from your wording or asks you" .-> agent
     resolve --> sources
@@ -87,6 +87,7 @@ flowchart TD
     enrich --> render["vl/render.py<br/>table / json / md / csv / brief × terse / analyst / executive"]
     render --> agent
     render -. "--scan0" .-> scan0["vl/scan0.py<br/>a SCAN 0.0 link: the query and the filters it can show"]
+    sources -. "--index" .-> index["vl/index.py<br/>SCAN 0.0's nightly index of 68 official programs, kept apart"]
 ```
 
 </details>
@@ -103,6 +104,7 @@ flowchart TD
 | "is log4j 2.99 affected" | `product "log4j 2.99"` | *version NOT in the NVD dictionary; typed as given* and whatever ranges still prove it. Nothing invented |
 | "resolve gitlab" | `resolve gitlab` | one CPE when the alias table or an exact dictionary match settles it; otherwise exit 3 with ranked candidates and the agent asks you |
 | "show me that in the browser" | `… --scan0` | the same answer, plus a link that opens the query in SCAN 0.0 |
+| "what do Debian, EUVD, BSI say, which distro release fixes it" | `… --index` | per row, what the official programs in SCAN 0.0's nightly index say: their advisory ids, pages, severities and the fixed version per release |
 | a file of 40 CVE ids, a file of CPEs, a file of `name version` lines | `cve --file`, `bulk --cpes`, `bulk --products` | one section per subject; ambiguous lines reported, not guessed |
 
 Every row carries CVSS (4.0 / 3.1 / 3.0 / 2.0, whichever exists, with the vector), EPSS score
@@ -218,31 +220,75 @@ subject that opens the same query there, so a terminal answer becomes something 
 share in a ticket or hand to someone without the skill:
 
 ```
-$ vulnlookup product "apache httpd 2.4.49" --kev --severity HIGH --scan0 --format brief --style terse
+$ vulnlookup product "apache httpd 2.4.49" --kev --severity HIGH --sort epss --scan0 --format brief --style terse
 CVE-2021-41773  9.8 CRIT  EPSS 0.999  KEV+ransomware  EXACT
 CVE-2021-42013  9.8 CRIT  EPSS 0.999  KEV+ransomware  EXACT
-CVE-2024-38475  9.1 CRIT  EPSS 0.779  KEV  RANGE
 
-open in SCAN 0.0: https://scan0.offensiveadhd.com/?cpe=cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*&sev=7&kev=1
+open in SCAN 0.0: https://scan0.offensiveadhd.com/#cpe=cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*&kev=1&sev=7&sort=-epss
 ```
 
-The link is plain GET parameters, which SCAN 0.0 reads on load:
+The link puts the query in the URL hash, as SCAN 0.0 keeps its own links: the hash stays in the
+browser and never reaches the host that serves the page, where a query string would land in
+its logs. The parameters, in the order the page writes them:
 
 | Parameter | From |
 |---|---|
-| `cve=CVE-…,CVE-…` | a `cve` query, five ids per link (SCAN 0.0 looks up five per search) |
+| `cve=CVE-…,CVE-…` | a `cve` query, up to 200 ids per link (SCAN 0.0's list limit) |
 | `cpe=cpe:2.3:…` | a `cpe` query, or a `product` that resolved to exactly one CPE |
 | `q=nginx%201.18.0` | a `product` the NVD files under several vendors: the typed text, which SCAN 0.0 resolves with the same alias table |
 | `kev=1` | `--kev` (and `--ransomware`, the closest view there) |
 | `sev=7` | `--severity` / `--min-cvss`, the stricter of the two |
 | `epss=0.1` | `--min-epss` |
 | `filter=CWE-79` | a single `--cwe` |
+| `sort=-epss` | `--sort epss` / `cvss` (worst first) / `published`; the default `id` is left out |
 
 `--years`, `--version-from`, `--limit` and a second `--cwe` have no counterpart there, so the
-page may show more rows than the terminal did. The link is printed, never fetched or opened;
-whoever opens it sends the query string to the host that serves the page. JSON carries the
-links as a `scan0` list, Markdown as `[Open in SCAN 0.0](…)`, CSV on stderr so stdout stays a
-clean CSV. `VULNLOOKUP_SCAN0_URL` points them at your own copy (SCAN 0.0 is static HTML).
+page may show more rows than the terminal did. A link that asks SCAN 0.0 for more than five
+uncached CVEs shows the cost and waits for a click before it spends the reader's NVD budget.
+The link is printed, never fetched or opened. JSON carries the links as a `scan0` list,
+Markdown as `[Open in SCAN 0.0](…)`, CSV on stderr so stdout stays a clean CSV.
+`VULNLOOKUP_SCAN0_URL` points them at your own copy (SCAN 0.0 is static HTML).
+
+The other way round works too: a SCAN 0.0 JSON export is text with CVE ids in it, so
+`vulnlookup cve --file scan0-export.json` reads it as it is.
+
+### The official index
+
+Many official programs refuse requests from a web page, so SCAN 0.0 reads them in a nightly
+GitHub Action instead: `scripts/collect.js` fetches 68 programs' own feeds (ENISA's EUVD, CISA's
+ICS advisories, NCSC-NL, BSI, CERT-FR, CERT/CC, Microsoft, Debian, Alpine, Arch, SUSE, Oracle
+Linux, Go, curl and more; no aggregator, OSV.dev included) and publishes the result as the
+repository's `data` branch. `--index` reads the same files the page reads:
+
+```
+$ vulnlookup cve CVE-2021-41773 --index --recommend
+…
+  official index (prebuilt; see the note):
+    Debian  apache2
+      fixed: bookworm 2.4.50-1; forky 2.4.50-1; trixie 2.4.50-1
+      https://security-tracker.debian.org/tracker/CVE-2021-41773
+    Arch Linux  AVG-2442  high
+      fixed: apache 2.4.50-1
+      https://security.archlinux.org/AVG-2442
+…
+note: 'official' entries: SCAN 0.0's index built 2026-12-15 from 68 official programs' own feeds; prebuilt, so up to a day old, and kept apart from the NVD
+```
+
+Every row gains an `official` list: the program, its own advisory id and page, the date,
+severity and score it gives, the fixes it names per release or package, and its flags
+(exploited since, no patch, alert). Entries are ordered governments, vendors, distributions,
+projects, like the page. `--recommend` adds the fixes the issuers name; the table gains an
+`Official` column (how many programs), CSV an `official` column. The index never changes a
+verdict, a score or a count: it is kept apart from the NVD's answer, and the note says when it
+was built and which programs failed their last read.
+
+It costs one request for `meta.json` and one per hundred ids (the files are bucketed by id), to
+`raw.githubusercontent.com` only, cached 6 h and 12 h; only rows that survive the filters and
+`--limit` are looked up. If the index is down or offline and uncached, the NVD's answer stands
+and a note says what is missing. `vulnlookup index` shows when it was built and the state of
+every program; `vulnlookup index CVE-…` reads only the index, without asking the NVD.
+`VULNLOOKUP_INDEX` points at a fork's data branch (an https URL) or at a local directory written
+by `node scripts/collect.js --out DIR`.
 
 <details>
 <summary>The repository layout</summary>
@@ -264,7 +310,7 @@ AGENTS.md  SECURITY.md  CONTRIBUTING.md  install.sh  install.ps1  .claude-plugin
 
 ```bash
 python -m pip install pytest ruff
-python -m pytest -q                       # 237 tests, offline, under a minute
+python -m pytest -q                       # 266 tests, offline, under a minute
 python -m ruff check . && python -m ruff format --check .
 python tests/check_skill.py               # the skill-format gate CI runs
 VULNLOOKUP_LIVE=1 python -m pytest tests/test_live.py -q   # a dozen real requests
@@ -274,15 +320,15 @@ What is covered, prompt by prompt and case by case, is in [docs/test-cases.md](d
 every query kind, the ambiguity path, the no-false-positive range checks (Ragnarok/Apache,
 OpenSSL letters up to `1.1.1zb`, pre-release boundaries, negated nodes, deprecated dictionary
 entries), output determinism (run twice, diff; cached and uncached), the key-store paths, the
-`--scan0` links, and [`tests/test_regressions.py`](tests/test_regressions.py): fourteen wrong
+`--scan0` links and the `--index` reader, and [`tests/test_regressions.py`](tests/test_regressions.py): fourteen wrong
 answers a review found on 2026-11-27, each pinned by a test before it was fixed. CI runs it on
 Ubuntu, Windows and macOS with Python 3.10 to 3.13, plus ruff, the skill-format check and
 CodeQL.
 
 ## Security
 
-Three hosts, HTTPS GET only, nothing but CVE ids / CPE strings / product keywords in the query
-string, no shell, no string-built URLs, no dependencies, no code from the network, no writes
+Three hosts (four with `--index`: SCAN 0.0's static index on `raw.githubusercontent.com`),
+HTTPS GET only, nothing but CVE ids / CPE strings / product keywords in the query string, no shell, no string-built URLs, no dependencies, no code from the network, no writes
 outside the cache and config directories. The key handling is described above. The full
 self-audit with file references is [docs/security-audit.md](docs/security-audit.md); reporting
 is in [SECURITY.md](SECURITY.md).

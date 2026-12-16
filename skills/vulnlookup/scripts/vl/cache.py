@@ -23,6 +23,8 @@ TTL = {
     "epss": 24 * 3600,
     "cpe": 7 * 24 * 3600,
     "cve": 6 * 3600,
+    "index": 12 * 3600,  # SCAN 0.0's index, rebuilt nightly; the same TTLs as the page
+    "index-meta": 6 * 3600,
 }
 
 

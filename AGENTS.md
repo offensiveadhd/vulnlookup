@@ -14,7 +14,10 @@ run a shell command can use it. The scripts are Python 3.10+ with the standard l
    (`--kev --min-cvss 7 --years 2019-2024 --cwe CWE-79`), modes (`--poc`, `--recommend`) and
    the output (`--format table|json|md|csv|brief --style terse|analyst|executive`) in the same
    command. When the user wants to see or share the result in a browser, add `--scan0`: it
-   prints a link that opens the same query in SCAN 0.0 (the script never opens it).
+   prints a link that opens the same query in SCAN 0.0 (the script never opens it). When the
+   user asks what official programs (EUVD, BSI, CERT-FR, Microsoft, Debian, …) say, or which
+   distribution release fixes it, add `--index`: SCAN 0.0's nightly index, kept apart from the
+   NVD's answer and dated in the notes.
 3. **Exit code 3 means ambiguous**: the script printed candidate CPEs with confidences. Pick
    with `--pick part:vendor:product` only when the user's wording settles it; otherwise show
    the candidates and ask. Never guess a product or a version.

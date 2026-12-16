@@ -239,7 +239,8 @@ def add_poc(row: dict[str, Any], cve: dict[str, Any]) -> None:
 
 def recommend(row: dict[str, Any], cve: dict[str, Any]) -> list[str]:
     """A remediation checklist from the record: the fixed versions the ranges imply, the
-    patch and vendor-advisory references, the KEV deadline and required action."""
+    patch and vendor-advisory references, the fixes official programs name (with --index),
+    the KEV deadline and required action."""
     steps: list[str] = []
     refs = cve.get("references") or []
     fixed = row.get("fixed_versions") or []
@@ -258,6 +259,9 @@ def recommend(row: dict[str, Any], cve: dict[str, Any]) -> list[str]:
     if not fixed and not row.get("fixed_versions_by_product") and not tagged(refs, "Patch", "Vendor Advisory"):
         for u in tagged(refs, "Mitigation", "Third Party Advisory", without=("Exploit", "VDB Entry"))[:3]:
             steps.append(f"No vendor fix is tagged; see the advisory: {u}")
+    for e in [e for e in row.get("official") or [] if e.get("fixed")][:6]:  # --index: the issuers' own fixes
+        fixes = "; ".join(f"{f['where']} {f['version']}".strip() for f in e["fixed"][:6])
+        steps.append(f"{e.get('name') or e['source']} ({e['id']}) names the fix: {fixes}.")
     kev = row.get("kev")
     if kev:
         due = kev.get("dueDate")

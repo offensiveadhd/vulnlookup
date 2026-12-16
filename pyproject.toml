@@ -1,6 +1,6 @@
 [project]
 name = "vulnlookup"
-version = "1.1.0"
+version = "1.2.0"
 description = "Passive CVE / CPE / EPSS / KEV lookup skill for AI agents: deterministic, dependency-free, zero false positives by construction."
 readme = "README.md"
 license = { file = "LICENSE" }
