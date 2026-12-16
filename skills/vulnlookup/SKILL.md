@@ -3,7 +3,7 @@ name: vulnlookup
 description: Passive vulnerability lookup - CVE, CPE, EPSS and CISA KEV - against the NVD, FIRST and CISA, with no scanning and no guessing. Use it whenever the user names a CVE id, asks what is known or filed against a product or a version ("is nginx 1.18 vulnerable", "CVEs for openssl 1.1.1", "what hits Apache httpd 2.4.49"), pastes a CPE string or a Server header, asks for EPSS scores, exploit probability, whether something is in KEV / actively exploited / has a public PoC, wants a remediation or patch checklist for a CVE list, or wants vulnerabilities filtered by severity, year, CWE or exploitation. Also use it for bulk jobs (a file of CVEs, CPEs or products) and for resolving a product name to its CPE. Scripts do the lookups deterministically; you only classify the request and, when the dictionary is ambiguous, pick or ask.
 license: MIT
 metadata:
-  version: 1.1.0
+  version: 1.2.0
   author: offensiveadhd
   hermes:
     tags: [cve, cpe, epss, kev, nvd, vulnerability-management, passive, security]
@@ -14,7 +14,8 @@ metadata:
 
 A passive lookup. It scans nothing and asks nothing of the target: every request goes to
 `services.nvd.nist.gov`, `api.first.org` and `www.cisa.gov`, carrying only CVE ids, CPE
-strings and product keywords. The script (`scripts/vulnlookup.py`, Python 3.10+, standard
+strings and product keywords (and, with `--index` only, `raw.githubusercontent.com` for SCAN
+0.0's static index files). The script (`scripts/vulnlookup.py`, Python 3.10+, standard
 library only) does the work; your job is to decide **what was asked** and run exactly one
 command for it. Do not compute scores, ranges or verdicts yourself: the script re-checks every
 NVD configuration node locally, names the node that matched and its bounds, and drops anything
@@ -42,6 +43,7 @@ python $S --help
 | "Which CPE is this", "resolve log4j to a CPE" | `resolve` | `python $S resolve "log4j 2.14.1"` |
 | KEV only: "what did CISA add this week", "is this in KEV" | `kev` | `python $S kev --recent 20` · `python $S kev CVE-…` · `python $S kev --search ivanti` |
 | EPSS only | `epss` | `python $S epss CVE-… CVE-…` |
+| "what do the official programs say", "which Debian / Alpine / SUSE release fixes it", is the index fresh | `--index` on any query, or `index` | `python $S cve CVE-2021-41773 --index` · `python $S index` · `python $S index CVE-2021-44228` |
 | Key / cache housekeeping | `key`, `cache` | `python $S key status` · `python $S cache stats` |
 
 Then compose the **mission** with filters and modes; they stack in one command and apply after
@@ -59,6 +61,7 @@ the local verification, so the counts stay honest:
 | "the worst first", "top 10" | `--sort cvss` or `--sort epss`, `--limit 10` |
 | "show me the ones you dropped" | `--include-unverified` |
 | "open it in the browser", "a link I can share", "show me in SCAN 0.0" | `--scan0` (prints a link; never opens or fetches it) |
+| "what do EUVD / BSI / CERT-FR / Microsoft / Debian say", "which distro release has the fix" | `--index` (SCAN 0.0's nightly index of 68 official programs; prebuilt, up to a day old) |
 
 Example mission, one command: *"Apache httpd above 2.0 that is in KEV, with PoC evidence and
 what to do about each"*:
@@ -143,7 +146,13 @@ your own words.
   found in the references, not a judgement of exploitability**.
 - `--recommend` lists the first fixed version implied by `versionEndExcluding`, the
   `Patch` and `Vendor Advisory` references, and the KEV deadline and required action. It is
-  a checklist from the record, not vendor guidance.
+  a checklist from the record, not vendor guidance. With `--index` it also lists the fixes the
+  official programs name.
+- `--index` rows carry `official`: each program's own advisory id, page, date, severity and
+  the fixed version per release or package, governments first. It comes from SCAN 0.0's
+  nightly index, so it is up to a day old (the note gives the build date) and it never changes
+  a verdict or a count. Quote it as "Debian says…", not as the NVD's answer. A program the note
+  lists as failed may be missing newer entries.
 - Exit codes: 0 done · 1 error · 2 usage · 3 ambiguous · 4 nothing found · 5 offline and
   not cached. On 4 for a `cve`, the id is not in the NVD (typo, or reserved / rejected).
 
@@ -153,7 +162,8 @@ your own words.
   and shares the window across processes. A product with hundreds of CVEs is one or two
   requests; a list of 40 CVE ids is 40 requests (about four minutes unkeyed). Say so
   before running a long one, or suggest a key.
-- Cache: KEV 24 h, EPSS 24 h, CPE dictionary 7 d, CVE results 6 h, under the user's cache
+- Cache: KEV 24 h, EPSS 24 h, CPE dictionary 7 d, CVE results 6 h, the index 12 h (its
+  `meta.json` 6 h), under the user's cache
   dir (`cache path`). `--offline` answers from it and marks stale rows. `--ttl cve=1`
   overrides. `--no-cache` bypasses.
 - Key: `python $S key set` (reads from stdin; stored in Windows Credential Manager, macOS
@@ -164,9 +174,10 @@ your own words.
 ## 7. Files
 
 - `scripts/vulnlookup.py` the entry point; `scripts/vl/` the engine (`cpe.py` strings,
-  versions, matching; `resolve.py` aliases, ranking, the snap; `sources.py` the three APIs;
+  versions, matching; `resolve.py` aliases, ranking, the snap; `sources.py` the three APIs and the index;
   `enrich.py` rows, exploit evidence, remediation; `render.py` formats and styles;
-  `keystore.py`; `cache.py`; `http.py` pacing and backoff).
+  `index.py` SCAN 0.0's index format; `scan0.py` SCAN 0.0 links; `keystore.py`; `cache.py`;
+  `http.py` pacing and backoff).
 - `references/aliases.json` the product aliases and qualifier ranks. Add a product = add
   an entry.
 - `references/api-notes.md` the three APIs as used (parameters, limits, field shapes).

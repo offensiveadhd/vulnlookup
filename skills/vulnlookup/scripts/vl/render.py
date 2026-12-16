@@ -91,9 +91,12 @@ def _table(headers: list[str], rows: list[list[str]]) -> str:
 def _columns(rows: list[dict[str, Any]], style: str) -> tuple[list[str], list[list[str]]]:
     has_verdict = any("verdict" in r for r in rows)
     has_poc = any("exploit_evidence" in r for r in rows)
+    has_official = any("official" in r for r in rows)
     headers = ["CVE", "CVSS", "EPSS", "KEV"]
     if has_poc:
         headers.append("Exploit")
+    if has_official:
+        headers.append("Official")
     if style != "terse":
         headers += ["Published", "CWE"]
     if has_verdict:
@@ -105,6 +108,8 @@ def _columns(rows: list[dict[str, Any]], style: str) -> tuple[list[str], list[li
         cells = [r["id"], _score(r), _epss(r), _kev(r)]
         if has_poc:
             cells.append(_poc(r))
+        if has_official:  # how many programs in SCAN 0.0's index say something about it
+            cells.append(str(len({e["source"] for e in r.get("official") or []})) if r.get("official") else "-")
         if style != "terse":
             cells += [r.get("published", ""), _cwe_cell(r.get("cwe") or [])]
         if has_verdict:
@@ -176,6 +181,9 @@ def _analyst_block(r: dict[str, Any]) -> str:
         lines.append(f"  exploit evidence: {ev['level']}" + (" (weaponised tooling)" if ev.get("weaponised_tooling") else ""))
         for x in ev["evidence"][:6]:
             lines.append(f"    {x['kind']}: {x['url']}")
+    if r.get("official"):
+        lines.append("  official index (prebuilt; see the note):")
+        lines.extend(official_lines(r["official"], indent="    "))
     if r.get("recommend"):
         lines.append("  remediation:")
         for s in r["recommend"]:
@@ -184,6 +192,36 @@ def _analyst_block(r: dict[str, Any]) -> str:
     if desc:
         lines.append("  " + (desc[:300] + ("..." if len(desc) > 300 else "")))
     return "\n".join(lines)
+
+
+def official_lines(entries: list[dict[str, Any]], indent: str = "  ") -> list[str]:
+    """SCAN 0.0's index entries for one CVE: the program, its own id, date, severity, flags,
+    title, the fixes it names and its own page. Two lines or three per entry."""
+    out = []
+    for e in entries:
+        flags = []
+        if e.get("exploited"):
+            flags.append("exploited" + (f" since {e['exploited']}" if isinstance(e["exploited"], str) else ""))
+        if e.get("no_patch"):
+            flags.append("no patch")
+        if e.get("alert"):
+            flags.append("alert")
+        if e.get("status"):
+            flags.append(e["status"])
+        head = [e.get("name") or e["source"], e["id"], e.get("date", ""), e.get("severity", "")]
+        if e.get("cvss") is not None:
+            head.append(f"{e['cvss']:g}")
+        line = "  ".join(x for x in head if x) + (f"  [{', '.join(flags)}]" if flags else "")
+        out.append(indent + line + (f": {e['title']}" if e.get("title") else ""))
+        if e.get("fixed"):
+            out.append(indent + "  fixed: " + "; ".join(f"{f['where']} {f['version']}".strip() for f in e["fixed"]))
+        if e.get("url"):
+            out.append(indent + "  " + e["url"])
+    return out
+
+
+def _official_cell(r: dict[str, Any]) -> str:
+    return " ".join(f"{e['source']}:{e['id']}" for e in r.get("official") or [])
 
 
 UNVERIFIED = ("COND", "MAYBE", "NVD-only")
@@ -314,6 +352,9 @@ def render_csv(result: dict[str, Any], style: str) -> str:
         "exploit_evidence",
         "url",
     ]
+    has_official = any("official" in r for r in result["rows"])
+    if has_official:  # only with --index, so a CSV without it keeps its columns
+        cols.append("official")
     w.writerow(cols)
     for r in result["rows"]:
         m = r.get("cvss") or {}
@@ -340,6 +381,7 @@ def render_csv(result: dict[str, Any], style: str) -> str:
                 (r.get("exploit_evidence") or {}).get("level", ""),
                 r["url"],
             ]
+            + ([_official_cell(r)] if has_official else [])
         )
     return buf.getvalue()
 

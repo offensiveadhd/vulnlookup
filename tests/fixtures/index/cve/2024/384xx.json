@@ -1,0 +1,769 @@
+{
+ "CVE-2024-38475": [
+  {
+   "s": "ncsc-nl",
+   "id": "NCSC-2024-0275",
+   "u": "https://advisories.ncsc.nl/advisory?id=NCSC-2024-0275",
+   "d": "2024-07-02",
+   "t": "Kwetsbaarheden verholpen in Apache HHTP-server"
+  },
+  {
+   "s": "ncsc-nl",
+   "id": "NCSC-2024-0411",
+   "u": "https://advisories.ncsc.nl/advisory?id=NCSC-2024-0411",
+   "d": "2024-10-17",
+   "t": "Kwetsbaarheden verholpen in Oracle Database producten"
+  },
+  {
+   "s": "ncsc-nl",
+   "id": "NCSC-2024-0464",
+   "u": "https://advisories.ncsc.nl/advisory?id=NCSC-2024-0464",
+   "d": "2024-12-06",
+   "t": "Kwetsbaarheden verholpen in SonicWall SMA100 SSLVPN"
+  },
+  {
+   "s": "ncsc-nl",
+   "id": "NCSC-2025-0021",
+   "u": "https://advisories.ncsc.nl/advisory?id=NCSC-2025-0021",
+   "d": "2025-01-22",
+   "t": "Kwetsbaarheden verholpen in Oracle Communications"
+  },
+  {
+   "s": "ncsc-nl",
+   "id": "NCSC-2025-0027",
+   "u": "https://advisories.ncsc.nl/advisory?id=NCSC-2025-0027",
+   "d": "2025-01-22",
+   "t": "Kwetsbaarheden verholpen in Oracle Fusion Middleware"
+  },
+  {
+   "s": "bsi",
+   "id": "WID-SEC-2024-1504",
+   "u": "https://wid.cert-bund.de/portal/wid/securityadvisory?name=WID-SEC-2024-1504",
+   "d": "2026-12-15",
+   "v": "high",
+   "t": "Apache HTTP Server: Mehrere Schwachstellen"
+  },
+  {
+   "s": "bsi",
+   "id": "WID-SEC-2025-0148",
+   "u": "https://wid.cert-bund.de/portal/wid/securityadvisory?name=WID-SEC-2025-0148",
+   "d": "2026-08-12",
+   "v": "high",
+   "t": "Oracle Communications: Mehrere Schwachstellen"
+  },
+  {
+   "s": "debian",
+   "id": "apache2",
+   "u": "https://security-tracker.debian.org/tracker/CVE-2024-38475",
+   "f": [
+    [
+     "bookworm",
+     "2.4.61-1~deb12u1"
+    ],
+    [
+     "forky",
+     "2.4.60-1"
+    ],
+    [
+     "trixie",
+     "2.4.60-1"
+    ]
+   ]
+  },
+  {
+   "s": "alpine",
+   "id": "apache2",
+   "u": "https://security.alpinelinux.org/vuln/CVE-2024-38475",
+   "f": [
+    [
+     "3.20",
+     "2.4.60-r0"
+    ],
+    [
+     "3.21",
+     "2.4.60-r0"
+    ],
+    [
+     "3.22",
+     "2.4.60-r0"
+    ],
+    [
+     "3.23",
+     "2.4.60-r0"
+    ],
+    [
+     "3.24",
+     "2.4.60-r0"
+    ],
+    [
+     "3.25",
+     "2.4.60-r0"
+    ],
+    [
+     "edge",
+     "2.4.60-r0"
+    ]
+   ]
+  },
+  {
+   "s": "suse",
+   "id": "CVE-2024-38475",
+   "u": "https://www.suse.com/security/cve/CVE-2024-38475.html",
+   "d": "2026-11-22",
+   "v": "important",
+   "f": [
+    [
+     "SUSE Enterprise Storage 7.1",
+     "apache2-2.4.51-150200.3.70.1"
+    ],
+    [
+     "SUSE Liberty Linux 7 LTSS",
+     "httpd-2.4.6-99.el7_9.3"
+    ],
+    [
+     "SUSE Liberty Linux 8",
+     "httpd-2.4.37-65.module+el8.10.0+22069+b47f5c72.1"
+    ],
+    [
+     "SUSE Liberty Linux 9.6 EMS",
+     "httpd-2.4.57-11.el9_4"
+    ],
+    [
+     "SUSE Liberty Linux 9",
+     "httpd-2.4.57-11.el9_4"
+    ],
+    [
+     "SUSE Linux Enterprise Desktop 15 SP5",
+     "apache2-2.4.51-150400.6.29.1"
+    ]
+   ],
+   "x": {
+    "status": "partly fixed"
+   }
+  },
+  {
+   "s": "rocky",
+   "id": "RLSA-2024:4720",
+   "u": "https://errata.rockylinux.org/RLSA-2024:4720",
+   "d": "2025-05-07",
+   "t": "Important: httpd:2.4 security update",
+   "f": [
+    [
+     "httpd",
+     "0:2.4.37-65.module+el8.10.0+1830+22f0c9e0"
+    ],
+    [
+     "httpd-debuginfo",
+     "0:2.4.37-65.module+el8.10.0+1830+22f0c9e0"
+    ],
+    [
+     "httpd-debugsource",
+     "0:2.4.37-65.module+el8.10.0+1830+22f0c9e0"
+    ],
+    [
+     "httpd-devel",
+     "0:2.4.37-65.module+el8.10.0+1830+22f0c9e0"
+    ],
+    [
+     "httpd-tools",
+     "0:2.4.37-65.module+el8.10.0+1830+22f0c9e0"
+    ],
+    [
+     "httpd-tools-debuginfo",
+     "0:2.4.37-65.module+el8.10.0+1830+22f0c9e0"
+    ],
+    [
+     "mod_http2",
+     "0:1.15.7-10.module+el8.10.0+1775+6b057638"
+    ],
+    [
+     "mod_http2-debuginfo",
+     "0:1.15.7-10.module+el8.10.0+1775+6b057638"
+    ]
+   ]
+  },
+  {
+   "s": "rocky",
+   "id": "RLSA-2024:4726",
+   "u": "https://errata.rockylinux.org/RLSA-2024:4726",
+   "d": "2024-07-26",
+   "t": "Important: httpd security update",
+   "f": [
+    [
+     "httpd",
+     "0:2.4.57-11.el9_4"
+    ],
+    [
+     "httpd-core",
+     "0:2.4.57-11.el9_4"
+    ],
+    [
+     "httpd-core-debuginfo",
+     "0:2.4.57-11.el9_4"
+    ],
+    [
+     "httpd-debuginfo",
+     "0:2.4.57-11.el9_4"
+    ],
+    [
+     "httpd-debugsource",
+     "0:2.4.57-11.el9_4"
+    ],
+    [
+     "httpd-devel",
+     "0:2.4.57-11.el9_4"
+    ],
+    [
+     "httpd-tools",
+     "0:2.4.57-11.el9_4"
+    ],
+    [
+     "httpd-tools-debuginfo",
+     "0:2.4.57-11.el9_4"
+    ]
+   ]
+  },
+  {
+   "s": "oracle",
+   "id": "ELSA-2024-4720",
+   "u": "https://linux.oracle.com/errata/ELSA-2024-4720.html",
+   "d": "2024-07-23",
+   "v": "important",
+   "t": "httpd:2.4 security update",
+   "f": [
+    [
+     "Oracle Linux 8 httpd",
+     "0:2.4.37-65.0.1.module+el8.10.0+90368+a557a4bf.1"
+    ],
+    [
+     "Oracle Linux 8 httpd-devel",
+     "0:2.4.37-65.0.1.module+el8.10.0+90368+a557a4bf.1"
+    ],
+    [
+     "Oracle Linux 8 httpd-filesystem",
+     "0:2.4.37-65.0.1.module+el8.10.0+90368+a557a4bf.1"
+    ],
+    [
+     "Oracle Linux 8 httpd-manual",
+     "0:2.4.37-65.0.1.module+el8.10.0+90368+a557a4bf.1"
+    ],
+    [
+     "Oracle Linux 8 httpd-tools",
+     "0:2.4.37-65.0.1.module+el8.10.0+90368+a557a4bf.1"
+    ],
+    [
+     "Oracle Linux 8 mod_http2",
+     "0:1.15.7-10.module+el8.10.0+90327+96b8ea28"
+    ]
+   ]
+  },
+  {
+   "s": "oracle",
+   "id": "ELSA-2024-4726",
+   "u": "https://linux.oracle.com/errata/ELSA-2024-4726.html",
+   "d": "2024-07-23",
+   "v": "important",
+   "t": "httpd security update",
+   "f": [
+    [
+     "Oracle Linux 9 httpd",
+     "0:2.4.57-11.0.1.el9_4"
+    ],
+    [
+     "Oracle Linux 9 httpd-core",
+     "0:2.4.57-11.0.1.el9_4"
+    ],
+    [
+     "Oracle Linux 9 httpd-devel",
+     "0:2.4.57-11.0.1.el9_4"
+    ],
+    [
+     "Oracle Linux 9 httpd-filesystem",
+     "0:2.4.57-11.0.1.el9_4"
+    ],
+    [
+     "Oracle Linux 9 httpd-manual",
+     "0:2.4.57-11.0.1.el9_4"
+    ],
+    [
+     "Oracle Linux 9 httpd-tools",
+     "0:2.4.57-11.0.1.el9_4"
+    ]
+   ]
+  },
+  {
+   "s": "oracle",
+   "id": "ELSA-2024-4943",
+   "u": "https://linux.oracle.com/errata/ELSA-2024-4943.html",
+   "d": "2024-09-13",
+   "v": "important",
+   "t": "httpd security update",
+   "f": [
+    [
+     "Oracle Linux 7 httpd",
+     "0:2.4.6-99.0.3.el7_9.1"
+    ],
+    [
+     "Oracle Linux 7 httpd-devel",
+     "0:2.4.6-99.0.3.el7_9.1"
+    ],
+    [
+     "Oracle Linux 7 httpd-manual",
+     "0:2.4.6-99.0.3.el7_9.1"
+    ],
+    [
+     "Oracle Linux 7 httpd-tools",
+     "0:2.4.6-99.0.3.el7_9.1"
+    ],
+    [
+     "Oracle Linux 7 mod_ldap",
+     "0:2.4.6-99.0.3.el7_9.1"
+    ],
+    [
+     "Oracle Linux 7 mod_proxy_html",
+     "1:2.4.6-99.0.3.el7_9.1"
+    ]
+   ]
+  },
+  {
+   "s": "bellsoft",
+   "id": "BELL-CVE-2024-38475",
+   "u": "https://docs.bell-sw.com/security/cves/CVE-2024-38475",
+   "d": "2024-07-05",
+   "f": [
+    [
+     "apache2",
+     "2.4.61-r0"
+    ]
+   ]
+  },
+  {
+   "s": "cleanstart",
+   "id": "CLEANSTART-2026-JH66547",
+   "u": "https://github.com/cleanstart-dev/cleanstart-security-advisories/blob/main/advisories/2026/CLEANSTART-2026-JH66547.json",
+   "d": "2026-10-08",
+   "t": "Improper escaping of output in mod_rewrite in Apache HTTP Server 2",
+   "f": [
+    [
+     "apache2",
+     "2.4.60-r0"
+    ]
+   ]
+  },
+  {
+   "s": "oracle-cpu",
+   "id": "cpujan2025",
+   "u": "https://www.oracle.com/security-alerts/cpujan2025.html",
+   "d": "2025-01-21",
+   "t": "Oracle Critical Patch Update Advisory - January 2025"
+  },
+  {
+   "s": "oracle-cpu",
+   "id": "cpuoct2024",
+   "u": "https://www.oracle.com/security-alerts/cpuoct2024.html",
+   "d": "2024-10-15",
+   "t": "Oracle Critical Patch Update Advisory - October 2024"
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2024-1722003981",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_os/centos7els/CLSA-2024-1722003981.json",
+   "d": "2026-12-02",
+   "t": "httpd: Fix of 5 CVEs",
+   "f": [
+    [
+     "httpd",
+     "2.4.6-99.el7.centos.1.tuxcare.els4"
+    ],
+    [
+     "httpd-devel",
+     "2.4.6-99.el7.centos.1.tuxcare.els4"
+    ],
+    [
+     "httpd-manual",
+     "2.4.6-99.el7.centos.1.tuxcare.els4"
+    ],
+    [
+     "httpd-tools",
+     "2.4.6-99.el7.centos.1.tuxcare.els4"
+    ],
+    [
+     "mod_ldap",
+     "2.4.6-99.el7.centos.1.tuxcare.els4"
+    ],
+    [
+     "mod_proxy_html",
+     "1:2.4.6-99.el7.centos.1.tuxcare.els4"
+    ],
+    [
+     "mod_session",
+     "2.4.6-99.el7.centos.1.tuxcare.els4"
+    ],
+    [
+     "mod_ssl",
+     "1:2.4.6-99.el7.centos.1.tuxcare.els4"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2024-1724351166",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_os/centos-stream8els/CLSA-2024-1724351166.json",
+   "d": "2026-12-01",
+   "t": "httpd: Fix of 9 CVEs",
+   "f": [
+    [
+     "httpd",
+     "2.4.37-64.module_el8+2207+9493da45.tuxcare.els1"
+    ],
+    [
+     "httpd-devel",
+     "2.4.37-64.module_el8+2207+9493da45.tuxcare.els1"
+    ],
+    [
+     "httpd-filesystem",
+     "2.4.37-64.module_el8+2207+9493da45.tuxcare.els1"
+    ],
+    [
+     "httpd-manual",
+     "2.4.37-64.module_el8+2207+9493da45.tuxcare.els1"
+    ],
+    [
+     "httpd-tools",
+     "2.4.37-64.module_el8+2207+9493da45.tuxcare.els1"
+    ],
+    [
+     "mod_ldap",
+     "2.4.37-64.module_el8+2207+9493da45.tuxcare.els1"
+    ],
+    [
+     "mod_proxy_html",
+     "1:2.4.37-64.module_el8+2207+9493da45.tuxcare.els1"
+    ],
+    [
+     "mod_session",
+     "2.4.37-64.module_el8+2207+9493da45.tuxcare.els1"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2024-1724351412",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_os/centos8.4els/CLSA-2024-1724351412.json",
+   "d": "2026-12-01",
+   "t": "httpd: Fix of 9 CVEs",
+   "f": [
+    [
+     "httpd",
+     "2.4.37-39.module_el8.4.0+2208+42fb8913.1.tuxcare.els15"
+    ],
+    [
+     "httpd-devel",
+     "2.4.37-39.module_el8.4.0+2208+42fb8913.1.tuxcare.els15"
+    ],
+    [
+     "httpd-filesystem",
+     "2.4.37-39.module_el8.4.0+2208+42fb8913.1.tuxcare.els15"
+    ],
+    [
+     "httpd-manual",
+     "2.4.37-39.module_el8.4.0+2208+42fb8913.1.tuxcare.els15"
+    ],
+    [
+     "httpd-tools",
+     "2.4.37-39.module_el8.4.0+2208+42fb8913.1.tuxcare.els15"
+    ],
+    [
+     "mod_ldap",
+     "2.4.37-39.module_el8.4.0+2208+42fb8913.1.tuxcare.els15"
+    ],
+    [
+     "mod_proxy_html",
+     "1:2.4.37-39.module_el8.4.0+2208+42fb8913.1.tuxcare.els15"
+    ],
+    [
+     "mod_session",
+     "2.4.37-39.module_el8.4.0+2208+42fb8913.1.tuxcare.els15"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2024-1724351427",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_os/centos8.5els/CLSA-2024-1724351427.json",
+   "d": "2026-12-03",
+   "t": "httpd: Fix of 9 CVEs",
+   "f": [
+    [
+     "httpd",
+     "2.4.37-43.module_el8.5.0+2210+0ce89f10.tuxcare.els14"
+    ],
+    [
+     "httpd-devel",
+     "2.4.37-43.module_el8.5.0+2210+0ce89f10.tuxcare.els14"
+    ],
+    [
+     "httpd-filesystem",
+     "2.4.37-43.module_el8.5.0+2210+0ce89f10.tuxcare.els14"
+    ],
+    [
+     "httpd-manual",
+     "2.4.37-43.module_el8.5.0+2210+0ce89f10.tuxcare.els14"
+    ],
+    [
+     "httpd-tools",
+     "2.4.37-43.module_el8.5.0+2210+0ce89f10.tuxcare.els14"
+    ],
+    [
+     "mod_ldap",
+     "2.4.37-43.module_el8.5.0+2210+0ce89f10.tuxcare.els14"
+    ],
+    [
+     "mod_proxy_html",
+     "1:2.4.37-43.module_el8.5.0+2210+0ce89f10.tuxcare.els14"
+    ],
+    [
+     "mod_session",
+     "2.4.37-43.module_el8.5.0+2210+0ce89f10.tuxcare.els14"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2024-1724706840",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_os/almalinux9.2esu/CLSA-2024-1724706840.json",
+   "d": "2026-12-02",
+   "t": "httpd: Fix of 8 CVEs",
+   "f": [
+    [
+     "httpd",
+     "2.4.53-11.el9_2.5.tuxcare.els3"
+    ],
+    [
+     "httpd-core",
+     "2.4.53-11.el9_2.5.tuxcare.els3"
+    ],
+    [
+     "httpd-devel",
+     "2.4.53-11.el9_2.5.tuxcare.els3"
+    ],
+    [
+     "httpd-filesystem",
+     "2.4.53-11.el9_2.5.tuxcare.els3"
+    ],
+    [
+     "httpd-manual",
+     "2.4.53-11.el9_2.5.tuxcare.els3"
+    ],
+    [
+     "httpd-tools",
+     "2.4.53-11.el9_2.5.tuxcare.els3"
+    ],
+    [
+     "mod_ldap",
+     "2.4.53-11.el9_2.5.tuxcare.els3"
+    ],
+    [
+     "mod_lua",
+     "2.4.53-11.el9_2.5.tuxcare.els3"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2024-1724788546",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_os/ubuntu18.04els/CLSA-2024-1724788546.json",
+   "d": "2026-11-29",
+   "t": "Fix of 5 CVEs",
+   "f": [
+    [
+     "apache2",
+     "2.4.29-1ubuntu4.27+tuxcare.els2"
+    ],
+    [
+     "apache2-bin",
+     "2.4.29-1ubuntu4.27+tuxcare.els2"
+    ],
+    [
+     "apache2-data",
+     "2.4.29-1ubuntu4.27+tuxcare.els2"
+    ],
+    [
+     "apache2-dev",
+     "2.4.29-1ubuntu4.27+tuxcare.els2"
+    ],
+    [
+     "apache2-doc",
+     "2.4.29-1ubuntu4.27+tuxcare.els2"
+    ],
+    [
+     "apache2-ssl-dev",
+     "2.4.29-1ubuntu4.27+tuxcare.els2"
+    ],
+    [
+     "apache2-suexec-custom",
+     "2.4.29-1ubuntu4.27+tuxcare.els2"
+    ],
+    [
+     "apache2-suexec-pristine",
+     "2.4.29-1ubuntu4.27+tuxcare.els2"
+    ]
+   ]
+  },
+  {
+   "s": "tuxcare",
+   "id": "CLSA-2025-1760711358",
+   "u": "https://github.com/cloudlinux/tuxcare-osv/blob/main/data/els_os/debian10els/CLSA-2025-1760711358.json",
+   "d": "2026-11-29",
+   "t": "Fix CVE(s): CVE-2024-38474, CVE-2024-38475",
+   "f": [
+    [
+     "apache2",
+     "2.4.59-1~deb10u1+tuxcare.els2"
+    ],
+    [
+     "apache2-bin",
+     "2.4.59-1~deb10u1+tuxcare.els2"
+    ],
+    [
+     "apache2-data",
+     "2.4.59-1~deb10u1+tuxcare.els2"
+    ],
+    [
+     "apache2-dev",
+     "2.4.59-1~deb10u1+tuxcare.els2"
+    ],
+    [
+     "apache2-doc",
+     "2.4.59-1~deb10u1+tuxcare.els2"
+    ],
+    [
+     "apache2-ssl-dev",
+     "2.4.59-1~deb10u1+tuxcare.els2"
+    ],
+    [
+     "apache2-suexec-custom",
+     "2.4.59-1~deb10u1+tuxcare.els2"
+    ],
+    [
+     "apache2-suexec-pristine",
+     "2.4.59-1~deb10u1+tuxcare.els2"
+    ]
+   ]
+  },
+  {
+   "s": "openeuler",
+   "id": "OESA-2024-1830",
+   "u": "https://www.openeuler.org/en/security/security-bulletins/detail/?id=openEuler-SA-2024-1830",
+   "d": "2026-08-06",
+   "v": "critical",
+   "t": "httpd security update",
+   "f": [
+    [
+     "httpd",
+     "2.4.51-22.oe2203sp4"
+    ]
+   ]
+  },
+  {
+   "s": "mageia",
+   "id": "MGASA-2024-0258",
+   "u": "https://advisories.mageia.org/MGASA-2024-0258.html",
+   "d": "2024-07-09",
+   "t": "Updated apache packages fix security vulnerabilities",
+   "f": [
+    [
+     "apache",
+     "2.4.61-1.mga9"
+    ]
+   ]
+  },
+  {
+   "s": "photon",
+   "id": "httpd",
+   "u": "https://packages.vmware.com/photon/photon_cve_metadata/",
+   "f": [
+    [
+     "Photon OS 5.0",
+     "2.4.61-1.ph5"
+    ],
+    [
+     "Photon OS 4.0",
+     "2.4.61-1.ph4"
+    ]
+   ]
+  },
+  {
+   "s": "photon",
+   "id": "httpd-devel",
+   "u": "https://packages.vmware.com/photon/photon_cve_metadata/",
+   "f": [
+    [
+     "Photon OS 5.0",
+     "2.4.61-1.ph5"
+    ],
+    [
+     "Photon OS 4.0",
+     "2.4.61-1.ph4"
+    ]
+   ]
+  },
+  {
+   "s": "photon",
+   "id": "httpd-docs",
+   "u": "https://packages.vmware.com/photon/photon_cve_metadata/",
+   "f": [
+    [
+     "Photon OS 5.0",
+     "2.4.61-1.ph5"
+    ],
+    [
+     "Photon OS 4.0",
+     "2.4.61-1.ph4"
+    ]
+   ]
+  },
+  {
+   "s": "photon",
+   "id": "httpd-tools",
+   "u": "https://packages.vmware.com/photon/photon_cve_metadata/",
+   "f": [
+    [
+     "Photon OS 5.0",
+     "2.4.61-1.ph5"
+    ],
+    [
+     "Photon OS 4.0",
+     "2.4.61-1.ph4"
+    ]
+   ]
+  },
+  {
+   "s": "freebsd",
+   "id": "d7efc2ad-37af",
+   "u": "https://vuxml.freebsd.org/freebsd/d7efc2ad-37af-11ef-b611-84a93843eb75.html",
+   "d": "2024-07-01",
+   "t": "Apache httpd -- Multiple vulnerabilities",
+   "f": [
+    [
+     "apache24",
+     "2.4.60"
+    ]
+   ]
+  },
+  {
+   "s": "bitnami",
+   "id": "BIT-apache-2024-38475",
+   "u": "https://github.com/bitnami/vulndb/blob/main/data/apache/BIT-apache-2024-38475.json",
+   "d": "2026-09-08",
+   "v": "critical",
+   "t": "Apache HTTP Server weakness in mod_rewrite when first segment of substitution matches filesystem path.",
+   "f": [
+    [
+     "apache",
+     "2.4.60"
+    ]
+   ]
+  }
+ ]
+}

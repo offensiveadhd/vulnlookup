@@ -1,4 +1,4 @@
-# Security audit of vulnlookup 1.1.0
+# Security audit of vulnlookup 1.2.0
 
 Self-audit performed while building the tool (2026-11-01), by reading every module and
 tracing every path that leaves the process. It is a statement of what the code does, with
@@ -10,8 +10,8 @@ audit.
 | Item | Finding |
 |---|---|
 | Language, runtime | Python 3.10+; CPython standard library only. `pyproject.toml` declares no dependencies; CI installs only `pytest` and `ruff` for testing and linting |
-| Network | outbound HTTPS GET only, three hosts (`scripts/vl/sources.py` constants `NVD_CVES`, `NVD_CPES`, `EPSS`, `KEV`). No listener, no other protocol. Redirects are followed only to https on the same host (`vl.http.SafeRedirect`, since 2026-11-27): urllib's default handler would have carried the `apiKey` header to another host or down to plain http |
-| Links | `--scan0` builds a SCAN 0.0 URL from the query and prints it; nothing fetches or opens it (`scripts/vl/scan0.py`). Whoever opens it sends the query string to the host that serves SCAN 0.0 |
+| Network | outbound HTTPS GET only, three hosts (`scripts/vl/sources.py` constants `NVD_CVES`, `NVD_CPES`, `EPSS`, `KEV`), and with `--index` a fourth: SCAN 0.0's static index (`scripts/vl/index.py` `DEFAULT_INDEX`, `raw.githubusercontent.com`), whose request path names a year and a bucket of 100 ids. `VULNLOOKUP_INDEX` accepts only an https URL or a local directory; `index.read_local` refuses a path that resolves outside it. Index entries are cleaned like the page's `slimIndex` (source keys by pattern, https URLs only, lengths capped) and never feed a verdict. No listener, no other protocol. Redirects are followed only to https on the same host (`vl.http.SafeRedirect`, since 2026-11-27): urllib's default handler would have carried the `apiKey` header to another host or down to plain http |
+| Links | `--scan0` builds a SCAN 0.0 URL from the query and prints it; nothing fetches or opens it (`scripts/vl/scan0.py`). The query travels in the URL hash (since 1.2.0), which a browser does not send to the host that serves SCAN 0.0 |
 | Process execution | `scripts/vl/keystore.py` only, `subprocess.run` with argument lists (`security`, `secret-tool`); `shell=False` by default, never overridden. Inputs to those commands are fixed constants plus the key the user typed |
 | Files written | the cache directory and the config directory (`scripts/vl/paths.py`), both overridable with `VULNLOOKUP_CACHE_DIR` / `VULNLOOKUP_CONFIG_DIR`. Cache writes are atomic (`tmp` + `os.replace`) |
 | Files read | the cache, the config key file, and files the user names on the command line (`--file`, `--products`, `--cpes`, `--cves`), read as UTF-8 (a BOM is dropped) or UTF-16 with a BOM, and parsed for CVE ids / lines |

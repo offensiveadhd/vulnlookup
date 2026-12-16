@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 NVD_HOST = "services.nvd.nist.gov"
-USER_AGENT = "vulnlookup/1.1 (+https://github.com/offensiveadhd/vulnlookup)"
+USER_AGENT = "vulnlookup/1.2 (+https://github.com/offensiveadhd/vulnlookup)"
 
 NVD_WINDOW_S = 30.0
 NVD_PUBLIC_PER_WINDOW = 5

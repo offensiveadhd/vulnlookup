@@ -1,0 +1,207 @@
+{
+ "CVE-2021-41773": [
+  {
+   "s": "debian",
+   "id": "apache2",
+   "u": "https://security-tracker.debian.org/tracker/CVE-2021-41773",
+   "f": [
+    [
+     "bookworm",
+     "2.4.50-1"
+    ],
+    [
+     "forky",
+     "2.4.50-1"
+    ],
+    [
+     "trixie",
+     "2.4.50-1"
+    ]
+   ]
+  },
+  {
+   "s": "alpine",
+   "id": "apache2",
+   "u": "https://security.alpinelinux.org/vuln/CVE-2021-41773",
+   "f": [
+    [
+     "3.20",
+     "2.4.50-r0"
+    ],
+    [
+     "3.21",
+     "2.4.50-r0"
+    ],
+    [
+     "3.22",
+     "2.4.50-r0"
+    ],
+    [
+     "3.23",
+     "2.4.50-r0"
+    ],
+    [
+     "3.24",
+     "2.4.50-r0"
+    ],
+    [
+     "3.25",
+     "2.4.50-r0"
+    ],
+    [
+     "edge",
+     "2.4.50-r0"
+    ]
+   ]
+  },
+  {
+   "s": "arch",
+   "id": "AVG-2442",
+   "u": "https://security.archlinux.org/AVG-2442",
+   "v": "high",
+   "f": [
+    [
+     "apache",
+     "2.4.50-1"
+    ]
+   ]
+  },
+  {
+   "s": "suse",
+   "id": "CVE-2021-41773",
+   "u": "https://www.suse.com/security/cve/CVE-2021-41773.html",
+   "d": "2026-11-22",
+   "v": "important",
+   "f": [
+    [
+     "SUSE Linux Enterprise Desktop 15 SP6",
+     "apache2-2.4.58-150600.3.2"
+    ],
+    [
+     "SUSE Linux Enterprise Desktop 15 SP7",
+     "apache2-2.4.62-150700.2.2"
+    ],
+    [
+     "SUSE Linux Enterprise Module for Basesystem 15 SP6",
+     "apache2-2.4.58-150600.3.2"
+    ],
+    [
+     "SUSE Linux Enterprise Module for Basesystem 15 SP7",
+     "apache2-2.4.62-150700.2.2"
+    ],
+    [
+     "SUSE Linux Enterprise Module for Server Applications 15 SP7",
+     "apache2-devel-2.4.62-150700.2.1"
+    ],
+    [
+     "SUSE Linux Enterprise Server 15 SP6",
+     "apache2-2.4.58-150600.3.2"
+    ]
+   ]
+  },
+  {
+   "s": "cleanstart",
+   "id": "CLEANSTART-2026-ZP32525",
+   "u": "https://github.com/cleanstart-dev/cleanstart-security-advisories/blob/main/advisories/2026/CLEANSTART-2026-ZP32525.json",
+   "d": "2026-10-08",
+   "t": "flaw was found in a change made to path normalization in Apache HTTP Server 2",
+   "f": [
+    [
+     "apache2",
+     "2.4.50-r0"
+    ]
+   ]
+  },
+  {
+   "s": "oracle-cpu",
+   "id": "cpujan2022",
+   "u": "https://www.oracle.com/security-alerts/cpujan2022.html",
+   "d": "2022-01-18",
+   "t": "Oracle Critical Patch Update Advisory - January 2022"
+  },
+  {
+   "s": "mageia",
+   "id": "MGASA-2021-0461",
+   "u": "https://advisories.mageia.org/MGASA-2021-0461.html",
+   "d": "2021-10-06",
+   "t": "Updated apache packages fix security vulnerabilities",
+   "f": [
+    [
+     "apache",
+     "2.4.50-1.mga8"
+    ]
+   ]
+  },
+  {
+   "s": "photon",
+   "id": "httpd",
+   "u": "https://packages.vmware.com/photon/photon_cve_metadata/",
+   "f": [
+    [
+     "Photon OS 4.0",
+     "2.4.51-1.ph4"
+    ]
+   ]
+  },
+  {
+   "s": "photon",
+   "id": "httpd-devel",
+   "u": "https://packages.vmware.com/photon/photon_cve_metadata/",
+   "f": [
+    [
+     "Photon OS 4.0",
+     "2.4.51-1.ph4"
+    ]
+   ]
+  },
+  {
+   "s": "photon",
+   "id": "httpd-docs",
+   "u": "https://packages.vmware.com/photon/photon_cve_metadata/",
+   "f": [
+    [
+     "Photon OS 4.0",
+     "2.4.51-1.ph4"
+    ]
+   ]
+  },
+  {
+   "s": "photon",
+   "id": "httpd-tools",
+   "u": "https://packages.vmware.com/photon/photon_cve_metadata/",
+   "f": [
+    [
+     "Photon OS 4.0",
+     "2.4.51-1.ph4"
+    ]
+   ]
+  },
+  {
+   "s": "freebsd",
+   "id": "25b78bdd-25b8",
+   "u": "https://vuxml.freebsd.org/freebsd/25b78bdd-25b8-11ec-a341-d4c9ef517024.html",
+   "d": "2021-10-06",
+   "t": "Apache httpd -- Multiple vulnerabilities",
+   "f": [
+    [
+     "apache24",
+     "2.4.50"
+    ]
+   ]
+  },
+  {
+   "s": "bitnami",
+   "id": "BIT-apache-2021-41773",
+   "u": "https://github.com/bitnami/vulndb/blob/main/data/apache/BIT-apache-2021-41773.json",
+   "d": "2026-09-08",
+   "v": "critical",
+   "t": "Path traversal and file disclosure vulnerability in Apache HTTP Server 2.4.49",
+   "f": [
+    [
+     "apache",
+     "2.4.50"
+    ]
+   ]
+  }
+ ]
+}
