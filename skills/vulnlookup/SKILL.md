@@ -45,6 +45,8 @@ python $S --help
 | EPSS only | `epss` | `python $S epss CVE-… CVE-…` |
 | "what do the official programs say", "which Debian / Alpine / SUSE release fixes it", is the index fresh | `--index` on any query, or `index` | `python $S cve CVE-2021-41773 --index` · `python $S index` · `python $S index CVE-2021-44228` |
 | Key / cache housekeeping | `key`, `cache` | `python $S key status` · `python $S cache stats` |
+| A GHSA id, SSVC / Vulnrichment, the CNA's record, Red Hat / Ubuntu / Amazon / AlmaLinux / GitHub fixed versions | not fetched here | `python $S cve CVE-… --scan0`, then name the part of the opened row that answers (`references/scan0.md` §1) |
+| SCAN 0.0 itself: its repo, the nightly index, a local or fork index, rebuilding it | see `references/scan0.md` | `python $S index` first |
 
 Then compose the **mission** with filters and modes; they stack in one command and apply after
 the local verification, so the counts stay honest:
@@ -171,7 +173,19 @@ your own words.
   presence and the last four characters only, `key clear`. `NVD_API_KEY` in the environment
   wins. Never ask the user to paste the key into the chat; point them at `key set`.
 
-## 7. Files
+## 7. SCAN 0.0, the browser twin
+
+SCAN 0.0 (`https://scan0.offensiveadhd.com/`, repo `offensiveadhd/scan0`) is this engine as one
+static page. Its repo's nightly GitHub Action collects 68 official programs into the `data`
+branch: the index the page reads and `--index` reads. `VULNLOOKUP_INDEX` points `--index` at a
+fork's `data` branch (an https URL ending in `/`) or at a local directory (a checkout of `data`,
+or the output of `node scripts/collect.js --out DIR` in a scan0 clone). An opened row in the page
+also shows live second opinions the script does not fetch (table above). Read
+`references/scan0.md` before answering about any of this, before working in the scan0 repo, or
+when the script and the page disagree on a verdict. Running its workflow, pushing, or filing
+issues there are the user's call: propose them.
+
+## 8. Files
 
 - `scripts/vulnlookup.py` the entry point; `scripts/vl/` the engine (`cpe.py` strings,
   versions, matching; `resolve.py` aliases, ranking, the snap; `sources.py` the three APIs and the index;
@@ -184,4 +198,6 @@ your own words.
 - `references/cpe-matching.md` how a version is compared and a configuration tree walked,
   with the cases that produce false positives elsewhere.
 - `references/output-styles.md` the formats and styles, with samples.
+- `references/scan0.md` SCAN 0.0: what only the page fetches and how to link to it, the index
+  (layout, freshness, local and fork copies, building one), its repository's checks.
 - `assets/products.example.txt`, `assets/cpes.example.txt` input files for `bulk`.
